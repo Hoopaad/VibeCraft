@@ -10,7 +10,7 @@ A lightweight, self-hosted, read-only visual architecture and infrastructure obs
 - Locally served Vazirmatn and Comfortaa fonts.
 - No Homelable or external cloud service dependency at runtime.
 
-Software provenance, host resource gauges, advanced pan/pinch navigation and agent/MCP editing are planned, not implemented in this baseline.
+Local Git origin/HEAD and resource meters are available. Full fork/build/container lineage, advanced pan/pinch navigation and agent/MCP editing remain planned.
 
 ## Repository vs deployment
 
@@ -38,3 +38,33 @@ Edit local/architecture.svg. SVG groups with a direct title containing a Docker 
 ## License
 
 Original application source: MIT (LICENSE). The bundled Vazirmatn and Comfortaa fonts are distributed under their separate SIL Open Font License notices (Vazirmatn-OFL.txt and Comfortaa-OFL.txt).
+
+## Optional administrator-controlled updates
+
+The application can display a local deployment controller's status and submit
+accept/defer/reject/rollback requests. It does not pull Git, execute deployment
+commands, restart itself, or send setup data to the upstream repository.
+
+An operator may use ordinary Git worktrees and OS timers to fetch updates and
+run a separately approved revision. The private data directory must stay
+outside the versioned worktree. The optional protocol is:
+- `updates/status.json`: enabled, running_revision, available_revision,
+  previous_revision, state, optional error (revision fields are full Git SHA-1).
+- `updates/request.json`: action, revision, requested_at. An independent
+  trusted deployment controller must validate requests, stage and test the
+  revision, back up data, apply only approved revisions and roll back on failure.
+  These files stay local; the application does not implement a deployment daemon.
+
+The viewer can save and restore display mode, zoom, scroll and inventory filter
+to local versioned JSON files, and export the rendered SVG. The underlying
+trusted architecture diagram and binding configuration remain in private data.
+Automatic inventory lists actual running Docker containers and active systemd
+units when discovery is enabled. No connection is inferred from co-running
+services. Optional administrator-defined TCP probes report reachability from the
+host, not application-level health or container-to-container reachability.
+
+Optional config: `instance_name`, `favicon_file`, `discover_active_units`,
+`storage_paths`, `connections` (name, source, target, type=tcp, host, port, or
+planned=true), and `repositories` (name, local path). Resource data uses Linux
+/proc and filesystem statistics. Git provenance reports observed local HEAD and
+origin only; fork/build/container lineage requires additional evidence.

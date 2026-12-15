@@ -79,7 +79,7 @@ function inventory(){
  }
  $('inventory-body').replaceChildren(fragment);
 }
-function render(){paint();updateSummary();detail();inventory()}
+function render(){paint();updateSummary();detail();inventory();document.dispatchEvent(new CustomEvent('hoopaad:status',{detail:fresh()?data:null}))}
 async function poll(){
  if(inFlight)return;inFlight=true;
  try{
@@ -115,4 +115,5 @@ async function init(){
   render();await poll();setInterval(poll,10000);setInterval(()=>{if(!fresh())render()},5000);
  }catch(e){$('fresh').textContent='خطا در دریافت نقشه: '+e.message;}
 }
+window.hoopaadView={get:()=>({zoom,search:$('unmapped-search').value,scroll_x:$('viewport').scrollLeft,scroll_y:window.scrollY}),apply:v=>{setZoom(v.zoom||1);$('unmapped-search').value=v.search||'';inventory();$('viewport').scrollLeft=v.scroll_x||0;window.scrollTo(0,v.scroll_y||0)}};
 init();

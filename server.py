@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Hoopaad: read-only architecture viewer. No Docker write operations."""
+import local_features as features
 import bcrypt,hashlib,hmac,html,json,os,re,secrets,subprocess,threading,time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
@@ -13,8 +14,8 @@ CONFIG=json.loads((DATA_DIR/'config.json').read_text())
 PASSWORD_HASH=(DATA_DIR/'admin.bcrypt').read_bytes().strip()
 SESSION_KEY=(DATA_DIR/'session.key').read_bytes()
 PUBLIC_ORIGIN=CONFIG['public_origin']
-COOKIE='__Secure-omega_rnd'
-CSRF_COOKIE='__Secure-omega_rnd_form'
+COOKIE=CONFIG.get('session_cookie','__Secure-hoopaad')
+CSRF_COOKIE=CONFIG.get('csrf_cookie','__Secure-hoopaad_form')
 TTL=12*3600
 USER_UNITS=CONFIG.get('user_units',[])
 SYSTEM_UNITS=CONFIG.get('system_units',[])
@@ -24,6 +25,11 @@ assets={name:(ROOT/name).read_bytes() for name in ('index.html','app.js','favico
 architecture=Path(CONFIG.get('architecture_file','architecture.svg'))
 if not architecture.is_absolute(): architecture=DATA_DIR/architecture
 assets['architecture.svg']=architecture.read_bytes()
+if CONFIG.get('favicon_file'):
+    assets['favicon.svg']=(DATA_DIR/CONFIG['favicon_file']).read_bytes()
+assets['index.html']=assets['index.html'].replace(b'Hoopaad',html.escape(CONFIG.get('instance_name','Hoopaad')).encode())
+assets['panel.js']=(ROOT/'panel.js').read_bytes()
+REVISION=os.environ.get('HOOPAAD_REVISION','unmanaged')
 def now():
     return datetime.now(timezone.utc).isoformat()
 def command(args,timeout=8):
@@ -41,6 +47,11 @@ def read_docker():
 def read_host():
     result=[]
     for scope,names in [('user',USER_UNITS),('system',SYSTEM_UNITS)]:
+        if CONFIG.get('discover_active_units'):
+            try:
+                listed=command(['/usr/bin/systemctl']+(['--user'] if scope=='user' else [])+['list-units','--type=service','--state=active','--no-legend','--plain','--no-pager'])
+                names=sorted(set(names)|{l.split()[0].removesuffix('.service') for l in listed.splitlines() if l.strip() and l.split()[0].endswith('.service')})
+            except Exception: pass
         if not names: continue
         cmd=['/usr/bin/systemctl']+(['--user'] if scope=='user' else [])+['show','--no-pager','--property=Id,LoadState,ActiveState,SubState']+[n+'.service' for n in names]
         blocks=command(cmd).strip().split('\n\n')
@@ -64,8 +75,10 @@ def collect():
         except Exception as e:
             u=None
             print('systemd collection failed:',type(e).__name__,flush=True)
+        try: extra={'resources':features.resources(CONFIG),'connections':features.connections(CONFIG),'provenance':features.provenance(CONFIG)}
+        except Exception: extra={}
         with lock:
-            snapshot={'docker':d,'host':u,'collected_at':t}
+            snapshot={'docker':d,'host':u,'collected_at':t,**extra}
         time.sleep(10)
 def issue_session():
     body=str(int(time.time())+TTL)+'.'+secrets.token_urlsafe(24)
@@ -101,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type',kind)
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store, private')
+        self.send_header('X-Hoopaad-Revision',REVISION)
         self.send_header('Content-Security-Policy',CSP)
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('X-Frame-Options','DENY')
@@ -127,9 +141,13 @@ class Handler(BaseHTTPRequestHandler):
             cookie=CSRF_COOKIE+'='+csrf+'; Secure; HttpOnly; SameSite=Strict; Path=/rnd/; Max-Age='+str(TTL)
             page=assets['index.html'].replace(b'<form action="/rnd/logout" method="post">',b'<form action="/rnd/logout" method="post"><input type="hidden" name="csrf" value="'+csrf.encode()+b'">')
             return self.send(200,page,'text/html; charset=utf-8',extra={'Set-Cookie':cookie})
-        if path not in ('/rnd/api/status','/rnd/api/bindings','/rnd/architecture.svg','/rnd/app.js'):
+        if path not in ('/rnd/api/status','/rnd/api/bindings','/rnd/api/update','/rnd/api/views','/rnd/architecture.svg','/rnd/app.js','/rnd/panel.js'):
             return self.send(404,b'Not found')
         if not self.authenticated(): return self.send(401,b'Authentication required')
+        if path=='/rnd/api/update':
+            return self.send(200,json.dumps(features.update_status(DATA_DIR)).encode(),'application/json; charset=utf-8')
+        if path=='/rnd/api/views':
+            return self.send(200,json.dumps(features.saved_views(DATA_DIR),ensure_ascii=False).encode(),'application/json; charset=utf-8')
         if path=='/rnd/api/bindings':
             return self.send(200,json.dumps({'named_docker':CONFIG.get('named_docker',[]),'named_host':CONFIG.get('named_host',{})}).encode(),'application/json; charset=utf-8')
         if path=='/rnd/api/status':
@@ -140,7 +158,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self): self.do_GET()
     def do_POST(self):
         path=urlsplit(self.path).path
-        if path not in ('/rnd/login','/rnd/logout'): return self.send(405,b'Method not allowed')
+        if path not in ('/rnd/login','/rnd/logout','/rnd/api/update','/rnd/api/views'): return self.send(405,b'Method not allowed')
         if self.headers.get('Origin') not in (PUBLIC_ORIGIN,None,'null') or self.headers.get('Sec-Fetch-Site')=='cross-site':
             return self.login_page('درخواست از مبدأ مجاز ارسال نشده است. صفحه را دوباره باز کنید.',403)
         try: n=int(self.headers.get('Content-Length','0'))
@@ -154,6 +172,14 @@ class Handler(BaseHTTPRequestHandler):
             allowed=bool(expected) and bool(re.fullmatch(r'[A-Za-z0-9_-]{43}',csrf)) and hmac.compare_digest(csrf,expected)
         except Exception: allowed=False
         if not allowed: return self.login_page('اعتبار فرم منقضی شده است. دوباره وارد شوید.',403)
+        if path in ('/rnd/api/update','/rnd/api/views'):
+            if not self.authenticated(): return self.send(401,b'Authentication required')
+            try:
+                obj=json.loads(fields.get('payload',['{}'])[0])
+                if path.endswith('/update'): features.request_update(DATA_DIR,obj.get('action'),obj.get('revision'))
+                else: features.save_view(DATA_DIR,obj)
+            except (ValueError,TypeError,AttributeError,OSError) as exc: return self.send(400,str(exc).encode())
+            return self.send(200,b'{"ok":true}','application/json')
         if path=='/rnd/logout':
             return self.send(303,b'',extra={'Location':'/rnd/','Set-Cookie':COOKIE+'=; Secure; HttpOnly; SameSite=Strict; Path=/rnd/; Max-Age=0'})
         try:
@@ -167,4 +193,4 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(303,b'',extra={'Location':'/rnd/','Set-Cookie':COOKIE+'='+token+'; Secure; HttpOnly; SameSite=Strict; Path=/rnd/; Max-Age='+str(TTL)})
 if __name__=='__main__':
     threading.Thread(target=collect,daemon=True).start()
-    ThreadingHTTPServer(('127.0.0.1',18304),Handler).serve_forever()
+    ThreadingHTTPServer(('127.0.0.1',int(os.environ.get('HOOPAAD_PORT','18304'))),Handler).serve_forever()
