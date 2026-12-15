@@ -1,0 +1,14 @@
+# In the nginx http context:
+limit_req_zone $binary_remote_addr zone=hoopaad_login:1m rate=6r/m;
+# Put the following locations inside your existing HTTPS server block.
+# Bind Python to loopback only; do not expose port 18304 to the internet.
+# location = /rnd { return 301 /rnd/; }
+# location = /rnd/login {
+#     limit_req zone=hoopaad_login burst=5 nodelay;
+#     limit_req_status 429;
+#     proxy_pass http://127.0.0.1:18304;
+# }
+# location ^~ /rnd/ {
+#     proxy_pass http://127.0.0.1:18304;
+#     proxy_buffering off;
+# }

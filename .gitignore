@@ -1,0 +1,14 @@
+/local/
+/architecture.svg
+/config.json
+/admin.bcrypt
+/session.key
+/.env
+/.env.*
+/.venv/
+__pycache__/
+*.pyc
+*.before-*
+svg-part-*
+*.pem
+*.key

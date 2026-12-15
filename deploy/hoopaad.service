@@ -1,0 +1,17 @@
+[Unit]
+Description=Hoopaad read-only architecture and inventory viewer
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/hoopaad
+ExecStart=%h/hoopaad/.venv/bin/python %h/hoopaad/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+MemoryMax=128M
+CPUQuota=30%
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,8 @@
+{
+  "public_origin": "https://example.com",
+  "architecture_file": "architecture.svg",
+  "user_units": [],
+  "system_units": [],
+  "named_docker": [],
+  "named_host": {}
+}
