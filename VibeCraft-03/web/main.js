@@ -62,7 +62,7 @@ function initWorld(){
  }catch(e){console.error(e);$('canvas-wrap').classList.add('hidden');$('list-view').classList.remove('hidden');toast('3D is unavailable in this browser. List view remains usable.');view='list'}
 }
 function buildNode(n){
- let g=new THREE.Group();g.position.copy(positions[n.id]);g.userData.node=n.id;scene.add(g);buildings[n.id]=g;
+ let g=new THREE.Group();g.position.copy(positions[n.id]);if(n.id==='core')g.scale.setScalar(1.32);else if(['gpu','ollama','hermes'].includes(n.id))g.scale.setScalar(1.12);g.userData.node=n.id;scene.add(g);buildings[n.id]=g;
  const core=n.id==='core',col=n.id==='tau'?'#899dc4':n.color,a=shine(col);
  const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;const ctx=glowCanvas.getContext('2d'),gradient=ctx.createRadialGradient(64,64,17,64,64,64);gradient.addColorStop(0,'#ffffff');gradient.addColorStop(.46,'#ffffff99');gradient.addColorStop(1,'#ffffff00');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);const glowTexture=new THREE.CanvasTexture(glowCanvas);const glow=mesh(g,new THREE.PlaneGeometry(core?6.9:5.4,core?6.9:5.4),new THREE.MeshBasicMaterial({map:glowTexture,color:col,transparent:true,opacity:.26,blending:THREE.AdditiveBlending,depthWrite:false}),0,.025,0);glow.rotation.x=-Math.PI/2;glow.castShadow=false;
  if(core){cylinder(g,2.16,.40,chrome.base,0,.22,0);cylinder(g,1.87,.17,chrome.plate,0,.47,0);glowRing(g,1.87,.57,'#ff3434');glowRing(g,2.01,.43,'#ff3434');g.rotation.y=0}
@@ -70,7 +70,12 @@ function buildNode(n){
  for(const [x,z] of [[-1.52,-1.30],[1.52,-1.30],[-1.52,1.30],[1.52,1.30]]){const l=box(g,.21,.09,.21,a,x,.55,z,.04);l.castShadow=false}}
  let h=core?2.52:1.85;
  const body=core?material('#6b2631','#c6a5af',{metalness:.4,roughness:.43}):chrome.body;
- if(n.shape==='gpu'){
+ if(n.id==='ollama'){
+ cylinder(g,1.03,1.65,chrome.body,0,1.4,0);cylinder(g,1.13,.18,chrome.top,0,2.31,0);glowRing(g,1.08,2.43,col);cylinder(g,.53,.28,a,0,2.52,0);
+ for(let j=0;j<3;j++)glowRing(g,1.04,.85+j*.48,col);
+ }else if(n.id==='hermes'){
+ box(g,2.5,.65,2.1,chrome.body,0,.9,0,.24);cylinder(g,.77,1.05,chrome.top,0,1.72,0);glowRing(g,.8,2.27,col);mesh(g,new THREE.SphereGeometry(.48,24,16),a,0,2.64,0);
+ }else if(n.shape==='gpu'){
    for(let i=-1;i<=1;i++){box(g,.79,1.95,2.05,chrome.dark,i*.93,1.51,0,.08);box(g,.72,.12,1.90,chrome.top,i*.93,2.56,0,.06);for(let j=0;j<5;j++){box(g,.53,.055,.035,chrome.side,i*.93,1.05+j*.26,1.04,.012);box(g,.06,.065,.041,a,i*.93+.24,1.05+j*.26,1.06,.01)}}
  }else if(n.shape==='storage'){
    for(let i=-1;i<=1;i++){cylinder(g,.57,1.65,chrome.body,i*.87,1.38,0);cylinder(g,.62,.11,chrome.top,i*.87,2.25,0);for(let j=0;j<3;j++)cylinder(g,.595,.055,chrome.side,i*.87,.90+j*.44,0)}
@@ -86,7 +91,7 @@ function buildNode(n){
    if(n.shape==='vault'){const d=cylinder(g,.35,.11,chrome.dark,0,1.45,1.10);d.rotation.x=Math.PI/2;const knob=cylinder(g,.14,.10,a,0,1.45,1.17);knob.rotation.x=Math.PI/2}
    if(n.shape==='hermes'||n.shape==='inference'){box(g,.12,.62,.12,a,.88,2.55,-.7,.04);box(g,.28,.08,.28,chrome.top,.88,2.87,-.7,.03)}
  }
- const light=new THREE.PointLight(col,3.4,4.4,1.8);light.position.set(0,.8,0);g.add(light);
+ const light=new THREE.PointLight(col,1.8,4.4,1.8);light.position.set(0,.8,0);if(n.id==='core'||['gpu','ollama','hermes'].includes(n.id))g.add(light);
  const marker=button('',()=>selectNode(n.id),'world-label');marker.dataset.node=n.id;marker.setAttribute('aria-label',n.name+' '+n.sub);
  if(n.logo)marker.append(pic(n));else{let s=el('span','infra-icon',n.symbol);s.style.color=n.color;s.style.fontSize='17px';s.style.fontWeight='800';marker.append(s)}
  const desc=el('span');desc.append(el('b','',n.name),el('small','',n.sub));marker.append(desc);$('labels').append(marker);labels[n.id]={el:marker,base:positions[n.id].clone().add(new THREE.Vector3(0,core?1.88:1.55,0))};
@@ -145,7 +150,7 @@ function updateHighlight(){const neighbors=new Set(selected?[selected]:[]);for(c
 let live=null;
 function matches(n){const names={core:/omega-public-chat|omega-shell-web/,pi:/erpc|tron-fullnode|rpcnode/,psi:/omega-psi/,ollama:/^ollama$/,hermes:/hermes-gateway/,docker:/.*/};const re=names[n.id];return re?[...(n.id==='docker'?[]:live?.host||[]),...(live?.docker||[])].filter(x=>re.test(x.name)):[]}
 function liveDetails(n){if(!live)return;const r=live.resources||{};let data=n.id==='cpu'?{percent:r.cpu_percent}:n.id==='ram'?r.ram:n.id==='disk'?r.storage:null;if(data)detail.append(el('pre','',JSON.stringify(data,null,2)));for(const t of matches(n)){detail.append(el('h3','',t.name),el('p','',t.state+' · '+(t.health||t.substate||'')));const u=(live.resource_usage||[]).find(x=>x.name===t.name);if(u)detail.append(el('pre','',JSON.stringify(u,null,2)))}}
-async function refreshLive(){try{const r=await fetch('/rnd/api/status',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);live=await r.json();const res=live.resources||{};const box=document.querySelector('.resources');box.replaceChildren();for(const [name,value] of [['CPU',res.cpu_percent==null?'Unknown':res.cpu_percent+'%'],['RAM',res.ram?Math.round(res.ram.used/res.ram.total*100)+'%':'Unknown'],['Swap',res.swap?.total?Math.round(res.swap.used/res.swap.total*100)+'%':'Unknown'],['Services',(live.host||[]).length+(live.docker||[]).length]]){const row=el('div','resource');row.append(el('span','',name),el('b','',String(value)));box.append(row)}box.append(el('small','',live.resource_collected_at||'Timestamp unavailable'));for(const n of nodes){const ts=matches(n);if(ts.length){const l=labels[n.id]?.el.querySelector('small');if(l)l.textContent=ts.filter(t=>['active','running'].includes(t.state)).length+'/'+ts.length+' running'}}if(selected&&!detail.classList.contains('hidden'))renderDetail()}catch(e){document.querySelector('.snapshot').textContent='API unavailable · '+e.message;}}
+async function refreshLive(){try{const r=await fetch('/rnd/api/status',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);live=await r.json();document.querySelector('.snapshot').textContent='Live API · read only';const res=live.resources||{};const box=document.querySelector('.resources');box.replaceChildren();for(const [name,value] of [['CPU',res.cpu_percent==null?'Unknown':res.cpu_percent+'%'],['RAM',res.ram?Math.round(res.ram.used/res.ram.total*100)+'%':'Unknown'],['Swap',res.swap?.total?Math.round(res.swap.used/res.swap.total*100)+'%':'Unknown'],['Services',(live.host||[]).length+(live.docker||[]).length]]){const row=el('div','resource');row.append(el('span','',name),el('b','',String(value)));box.append(row)}box.append(el('small','',live.resource_collected_at||'Timestamp unavailable'));for(const n of nodes){const ts=matches(n);if(ts.length){const l=labels[n.id]?.el.querySelector('small');if(l)l.textContent=ts.filter(t=>['active','running'].includes(t.state)).length+'/'+ts.length+' running'}}if(selected&&!detail.classList.contains('hidden'))renderDetail()}catch(e){document.querySelector('.snapshot').textContent='API unavailable · '+e.message;}}
 const detail=$('detail'),chat=$('chat');
 function overlayHeader(container,title,subtitle,n,close){const h=el('div','overlay-head');if(n?.logo)h.append(pic(n));else if(n==='agent'){const i=el('div','agent-icon');i.append(el('i'));h.append(i)}
  const t=el('div');t.append(el('h2','',title),el('small','',subtitle));h.append(t,button('×',close,'close'));container.append(h)}
