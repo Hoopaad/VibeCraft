@@ -23,3 +23,18 @@ for(const [status,label] of [[401,'Sign in'],[503,'Offline'],[200,'Stale']]){
  assert(result.startsWith(label))
 }
 console.log('World and telemetry checks passed')
+import {hierarchy} from '../web/hierarchy.js'
+const campus=check(JSON.parse(fs.readFileSync(new URL('../examples/campus.json',import.meta.url))))
+const saved=JSON.stringify(campus)
+const h=hierarchy(campus)
+assert.deepEqual(h.project().edges[0].links,['read','write'])
+assert.equal(h.project().internal,1)
+assert.deepEqual(h.path('old'),['campus','engine','workers','old'])
+assert.equal(h.project('workers').nodes.length,2)
+assert.equal(h.project('workers',false,'old').nodes.length,3)
+assert.equal(h.project('workers').edges[0].id,'local')
+assert.equal(JSON.stringify(campus),saved)
+for(const bad of ['campus','missing','query']){
+ const w=structuredClone(campus);w.clusters[0].members.push(bad);assert.throws(()=>check(w))
+}
+console.log('Hierarchy checks passed')

@@ -1,10 +1,11 @@
+import {hierarchy} from './hierarchy.js'
 // Interpret the keywords used by world.schema.json, then check graph invariants.
 function check(value, rule, path) {
  const fail=()=>{throw Error('Invalid '+path)}
  const type=value===null?'null':Array.isArray(value)?'array':typeof value
  if(rule.type && ![rule.type].flat().includes(type)) fail()
  if(rule.enum && !rule.enum.includes(value)) fail()
- if(type==='number'&&!Number.isFinite(value))fail()
+ if(type==='number'&&(!Number.isFinite(value)||value<rule.minimum||value>rule.maximum))fail()
  if(type==='string'&&(value.length<rule.minLength||rule.pattern&&!new RegExp(rule.pattern).test(value)))fail()
  if(type==='array'){
    if(value.length<rule.minItems||value.length>rule.maxItems)fail()
@@ -19,7 +20,7 @@ export function validate(w,schema){
  check(w,schema,'world')
  const sets={},used=new Set(Object.getOwnPropertyNames(Object.prototype))
  for(const k of Object.keys(schema.properties)){
-   if(!Array.isArray(w[k])||k==='matrix')continue
+   if(!Array.isArray(w[k])||['matrix','placements','inventoryOnly','overview'].includes(k))continue
    sets[k]=new Map()
    for(const v of w[k]){
      if(used.has(v.id))throw Error('Duplicate or reserved ID '+v.id)
@@ -50,5 +51,6 @@ export function validate(w,schema){
  for(const i of w.instances||[]){ref(i.agent,'agents');ref(i.host)}
  for(const s of w.sessions||[]){ref(s.instance,'instances');ref(s.target);ref(s.avatar,'avatars')}
  for(const t of w.tasks||[]){ref(t.session,'sessions');ref(t.target)}
+ hierarchy(w)
  return w
 }

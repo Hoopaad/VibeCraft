@@ -183,6 +183,19 @@
               "minLength": 1
             },
             "minItems": 0
+          },
+          "importance": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 2
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "inspector": {
+            "type": "object"
           }
         },
         "required": [
@@ -250,6 +263,14 @@
               "minLength": 1
             },
             "minItems": 0
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
           }
         },
         "required": [
@@ -549,6 +570,11 @@
           },
           "zoom": {
             "type": "number"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
           }
         },
         "required": [
@@ -559,6 +585,141 @@
         ]
       },
       "minItems": 0
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "members",
+          "color"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "expanded": {
+            "type": "boolean"
+          },
+          "shape": {
+            "type": "string",
+            "minLength": 1
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\./assets/[\\w-]+\\.(svg|png)$"
+          },
+          "sub": {
+            "type": "string",
+            "minLength": 1
+          },
+          "importance": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 2
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "inspector": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "overview": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      }
+    },
+    "inventoryOnly": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      }
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "scope",
+          "u",
+          "v"
+        ],
+        "properties": {
+          "node": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "u": {
+            "type": "number"
+          },
+          "v": {
+            "type": "number"
+          },
+          "angle": {
+            "type": "number"
+          },
+          "mobile": {
+            "type": "object",
+            "required": [
+              "u",
+              "v"
+            ],
+            "properties": {
+              "u": {
+                "type": "number"
+              },
+              "v": {
+                "type": "number"
+              },
+              "angle": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "required": [
