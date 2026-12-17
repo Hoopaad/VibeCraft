@@ -14,7 +14,7 @@ export function monitor(nodes,update){
    for(const n of nodes){
     if(!['docker','host'].includes(n.source))continue
     const record=d[n.source]?.find(x=>x.name===n.name&&(!n.scope||x.scope===n.scope))
-    const usage=fresh(d.resource_collected_at)&&d.resource_usage?.find(x=>x.name===n.name&&(!n.scope||x.scope===n.scope))
+    const usage=fresh(d.resource_collected_at)&&d.resource_usage?.find(x=>x.kind===n.source&&x.name===n.name&&(!n.scope||x.group==='systemd · '+n.scope))
     metrics[n.id]={Observed:record?.state||'Unavailable',Sample:d.collected_at,
      'CPU %':usage?.cpu_percent,'RAM bytes':usage?.ram_bytes,'Resource sample':usage?d.resource_collected_at:'Unavailable'}
    }
