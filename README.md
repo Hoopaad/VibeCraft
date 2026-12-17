@@ -70,3 +70,9 @@ planned=true), and `repositories` (name, local path). Resource data uses Linux
 origin only; fork/build/container lineage requires additional evidence.
 
 Private instance branding may also supply favicon_ico_file and apple_touch_file.
+
+## Version directories
+
+- VibeCraft-01: original operational architecture (root retained for existing deployment compatibility).
+- VibeCraft-02: original 3D preview.
+- VibeCraft-03: native HTML/JS local world.

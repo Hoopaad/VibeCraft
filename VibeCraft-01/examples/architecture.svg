@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" role="img" aria-label="Example architecture">
+  <rect width="1000" height="520" fill="white"/>
+  <g font-family="Comfortaa,sans-serif" fill="#142038">
+    <text x="44" y="58" font-size="26" font-weight="700">Hoopaad · Example architecture</text>
+    <text x="44" y="87" font-size="13">Illustrative names only. Unknown until matched with actual Docker inventory.</text>
+    <rect x="44" y="119" width="912" height="355" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="68" y="152" font-size="16" font-weight="700">Example host</text>
+    <path d="M500 240 V280 H260 V320 M500 280 H740 V320" fill="none" stroke="#64748b" stroke-width="3"/>
+    <g><title>demo-gateway</title><rect x="380" y="176" width="240" height="64" rx="7" fill="white" stroke="#94a3b8"/><text x="398" y="214" font-size="16">demo-gateway</text></g>
+    <g><title>demo-app</title><rect x="140" y="320" width="240" height="64" rx="7" fill="white" stroke="#94a3b8"/><text x="158" y="358" font-size="16">demo-app</text></g>
+    <g><title>demo-db</title><rect x="620" y="320" width="240" height="64" rx="7" fill="white" stroke="#94a3b8"/><text x="638" y="358" font-size="16">demo-db</text></g>
+  </g>
+</svg>
