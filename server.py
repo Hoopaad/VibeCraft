@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Hoopaad: read-only architecture viewer. No Docker write operations."""
 import local_features as features
-import bcrypt,hashlib,hmac,html,json,os,re,secrets,subprocess,threading,time
+import resource_usage
+import bcrypt,gzip,hashlib,hmac,html,json,os,re,secrets,subprocess,threading,time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
@@ -21,15 +22,37 @@ USER_UNITS=CONFIG.get('user_units',[])
 SYSTEM_UNITS=CONFIG.get('system_units',[])
 lock=threading.Lock()
 snapshot={'docker':None,'host':None,'collected_at':None}
+resource_snapshot={}
 assets={name:(ROOT/name).read_bytes() for name in ('index.html','app.js','favicon.svg')}
 architecture=Path(CONFIG.get('architecture_file','architecture.svg'))
 if not architecture.is_absolute(): architecture=DATA_DIR/architecture
 assets['architecture.svg']=architecture.read_bytes()
+architecture_gzip=gzip.compress(assets['architecture.svg'],compresslevel=5)
 if CONFIG.get('favicon_file'):
     assets['favicon.svg']=(DATA_DIR/CONFIG['favicon_file']).read_bytes()
+for kind,key in [('favicon.ico','favicon_ico_file'),('apple-touch-icon.png','apple_touch_file')]:
+    if CONFIG.get(key): assets[kind]=(DATA_DIR/CONFIG[key]).read_bytes()
 assets['index.html']=assets['index.html'].replace(b'Hoopaad',html.escape(CONFIG.get('instance_name','Hoopaad')).encode())
 assets['panel.js']=(ROOT/'panel.js').read_bytes()
+ICON_LINKS=('<link rel="icon" sizes="16x16 32x32" href="/rnd/favicon.ico">' if 'favicon.ico' in assets else '')+('<link rel="apple-touch-icon" href="/rnd/apple-touch-icon.png">' if 'apple-touch-icon.png' in assets else '')
+assets['index.html']=assets['index.html'].replace(b'</title>',b'</title>'+ICON_LINKS.encode(),1)
 REVISION=os.environ.get('HOOPAAD_REVISION','unmanaged')
+def local_update_status():
+    state=features.update_status(DATA_DIR)
+    state['running_revision']=REVISION
+    try:
+        state['dirty']=bool(command(['git','-C',str(ROOT),'status','--porcelain','--untracked-files=no']))
+        clone=CONFIG.get('source_clone')
+        if not clone: return state
+        source=features.provenance({'repositories':[{'name':'Hoopaad','path':clone}]})
+        state['source_url']=source[0].get('origin') if source else None
+        state['local_revision']=command(['git','-C',clone,'rev-parse','HEAD']).strip()
+        state['available_revision']=command(['git','-C',clone,'rev-parse','origin/main']).strip()
+        fetch=Path(clone)/'.git/FETCH_HEAD'
+        if fetch.exists():state['last_sync']=fetch.stat().st_mtime
+    except Exception: pass
+    return state
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 def command(args,timeout=8):
@@ -75,11 +98,25 @@ def collect():
         except Exception as e:
             u=None
             print('systemd collection failed:',type(e).__name__,flush=True)
-        try: extra={'resources':features.resources(CONFIG),'connections':features.connections(CONFIG),'provenance':features.provenance(CONFIG)}
+        try: extra={'connections':features.connections(CONFIG),'provenance':features.provenance(CONFIG)}
         except Exception: extra={}
         with lock:
             snapshot={'docker':d,'host':u,'collected_at':t,**extra}
         time.sleep(10)
+def collect_resources():
+    global resource_snapshot
+    while True:
+        t=now()
+        try: resources=features.resources(CONFIG)
+        except Exception: resources={}
+        try: rows=resource_usage.sample(CONFIG)
+        except Exception as e:
+            rows=[]
+            print('Resource attribution failed:',type(e).__name__,flush=True)
+        with lock:
+            resource_snapshot={'resources':resources,'resource_usage':rows,'resource_collected_at':t}
+        time.sleep(4)
+
 def issue_session():
     body=str(int(time.time())+TTL)+'.'+secrets.token_urlsafe(24)
     return body+'.'+hmac.new(SESSION_KEY,body.encode(),hashlib.sha256).hexdigest()
@@ -126,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
         e='<div class="error">'+html.escape(error)+'</div>' if error else ''
         csrf=self.form_cookie() or secrets.token_urlsafe(32)
         cookie=CSRF_COOKIE+'='+csrf+'; Secure; HttpOnly; SameSite=Strict; Path=/rnd/; Max-Age='+str(TTL)
-        self.send(status,LOGIN.replace('{error}',e).replace('{csrf}',csrf).encode(),'text/html; charset=utf-8',extra={'Set-Cookie':cookie})
+        self.send(status,LOGIN.replace('</title>','</title>'+ICON_LINKS,1).replace('Hoopaad',html.escape(CONFIG.get('instance_name','Hoopaad'))).replace('{error}',e).replace('{csrf}',csrf).encode(),'text/html; charset=utf-8',extra={'Set-Cookie':cookie})
     def do_GET(self):
         path=urlsplit(self.path).path
         fonts={'/rnd/fonts/Vazirmatn.woff2':('Vazirmatn.woff2','font/woff2'),'/rnd/fonts/Comfortaa.ttf':('Comfortaa.ttf','font/ttf'),'/rnd/fonts/Vazirmatn-OFL.txt':('Vazirmatn-OFL.txt','text/plain; charset=utf-8'),'/rnd/fonts/Comfortaa-OFL.txt':('Comfortaa-OFL.txt','text/plain; charset=utf-8')}
@@ -135,6 +172,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200,(ROOT/name).read_bytes(),kind)
         if path=='/rnd/favicon.svg':
             return self.send(200,assets['favicon.svg'],'image/svg+xml')
+        if path in ('/rnd/favicon.ico','/rnd/apple-touch-icon.png'):
+            name=path.rsplit('/',1)[1]
+            if name in assets: return self.send(200,assets[name],'image/x-icon' if name.endswith('.ico') else 'image/png')
+            return self.send(404,b'Not found')
         if path=='/rnd/':
             if not self.authenticated(): return self.login_page()
             csrf=self.form_cookie() or secrets.token_urlsafe(32)
@@ -145,15 +186,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404,b'Not found')
         if not self.authenticated(): return self.send(401,b'Authentication required')
         if path=='/rnd/api/update':
-            return self.send(200,json.dumps(features.update_status(DATA_DIR)).encode(),'application/json; charset=utf-8')
+            return self.send(200,json.dumps(local_update_status()).encode(),'application/json; charset=utf-8')
         if path=='/rnd/api/views':
             return self.send(200,json.dumps(features.saved_views(DATA_DIR),ensure_ascii=False).encode(),'application/json; charset=utf-8')
         if path=='/rnd/api/bindings':
             return self.send(200,json.dumps({'named_docker':CONFIG.get('named_docker',[]),'named_host':CONFIG.get('named_host',{})}).encode(),'application/json; charset=utf-8')
         if path=='/rnd/api/status':
-            with lock: data=json.dumps(snapshot,ensure_ascii=False).encode()
+            with lock: data=json.dumps({**snapshot,**resource_snapshot},ensure_ascii=False).encode()
             return self.send(200,data,'application/json; charset=utf-8')
         name=path.rsplit('/',1)[1]
+        if name=='architecture.svg':
+            encodings=[part.strip().lower().split(';') for part in self.headers.get('Accept-Encoding','').split(',')]
+            accepts=any(p[0]=='gzip' and not any(re.fullmatch(r'q\s*=\s*0(?:\.0+)?',x.strip()) for x in p[1:]) for p in encodings)
+            if accepts: return self.send(200,architecture_gzip,'image/svg+xml',{'Content-Encoding':'gzip','Vary':'Accept-Encoding'})
+            return self.send(200,assets[name],'image/svg+xml',{'Vary':'Accept-Encoding'})
         return self.send(200,assets[name],'image/svg+xml' if name.endswith('.svg') else 'application/javascript; charset=utf-8')
     def do_HEAD(self): self.do_GET()
     def do_POST(self):
@@ -193,4 +239,5 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(303,b'',extra={'Location':'/rnd/','Set-Cookie':COOKIE+'='+token+'; Secure; HttpOnly; SameSite=Strict; Path=/rnd/; Max-Age='+str(TTL)})
 if __name__=='__main__':
     threading.Thread(target=collect,daemon=True).start()
+    threading.Thread(target=collect_resources,daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1',int(os.environ.get('HOOPAAD_PORT','18304'))),Handler).serve_forever()

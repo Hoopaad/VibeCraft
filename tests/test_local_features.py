@@ -23,3 +23,16 @@ class FeaturesTests(unittest.TestCase):
     def test_unmanaged_updates_disabled(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertFalse(f.update_status(Path(d))['enabled'])
+    def test_pending_decision_is_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d); r='a'*40
+            f.atomic_json(p/'updates/status.json',{'enabled':True,'available_revision':r})
+            f.request_update(p,'defer',r)
+            with self.assertRaises(ValueError): f.request_update(p,'accept',r)
+    def test_failed_connection_is_not_live(self):
+        from unittest.mock import patch
+        with patch.object(f.socket,'create_connection',side_effect=OSError('unreachable')):
+            result=f.connections({'connections':[{'name':'link','type':'tcp','host':'127.0.0.1','port':1234,'svg_ids':['path1']}]})[0]
+        self.assertEqual(result['state'],'unreachable')
+        self.assertFalse(result['traffic_observed'])
+        self.assertEqual(result['svg_ids'],['path1'])

@@ -2,7 +2,7 @@
 
 A lightweight, self-hosted, read-only visual architecture and infrastructure observability application. Derived from the working RND viewer: Python backend, HTML/JavaScript frontend and an interactive SVG architecture map.
 
-## Current baseline (0.1.0 development)
+## Current baseline (0.2.0)
 
 - Direct read-only Docker inventory and systemd service collection, sampled every 10 seconds.
 - SVG element binding, runtime/health distinction, stale-data handling, clickable service details, search, zoom and full-view mode.
@@ -10,18 +10,18 @@ A lightweight, self-hosted, read-only visual architecture and infrastructure obs
 - Locally served Vazirmatn and Comfortaa fonts.
 - No Homelable or external cloud service dependency at runtime.
 
-Local Git origin/HEAD and resource meters are available. Full fork/build/container lineage, advanced pan/pinch navigation and agent/MCP editing remain planned.
+Resource meters support per-service CPU, working memory, swap and observed disk I/O, grouped by Docker Compose and systemd. Disk I/O is not storage occupancy. Pan/pinch navigation, optional private branding, saved views, and upstream/local/installed version evidence are available. Full fork/build lineage and object-based topology editing remain planned.
 
 ## Repository vs deployment
 
-The public source includes a synthetic example diagram, not a production topology. Real SVG architecture, host service allowlists, bindings, public origin, password hash and session key belong in the deployment's private data directory, excluded from Git. The original deployed RND instance is not changed by this import.
+The public source includes a synthetic example diagram, not a production topology. Real SVG architecture, host service allowlists, bindings, public origin, password hash and session key belong in the deployment's private data directory, excluded from Git. Instance-specific branding and operational data stay private.
 
 ## Run on a Linux host
 
 Requires Python 3.9+, Docker CLI for Docker inventory, systemd for host service monitoring, and an HTTPS reverse proxy. The service runs as a user with appropriate existing read access; Docker-group membership is highly privileged. Never publish the Docker socket or the Python port.
 
 ```sh
-git clone https://github.com/SoheilNikzad/hoopaad.git
+git clone https://github.com/Hoopaad/hoopaad.git
 cd hoopaad
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -68,3 +68,5 @@ Optional config: `instance_name`, `favicon_file`, `discover_active_units`,
 planned=true), and `repositories` (name, local path). Resource data uses Linux
 /proc and filesystem statistics. Git provenance reports observed local HEAD and
 origin only; fork/build/container lineage requires additional evidence.
+
+Private instance branding may also supply favicon_ico_file and apple_touch_file.

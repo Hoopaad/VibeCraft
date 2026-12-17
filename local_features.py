@@ -22,6 +22,7 @@ def update_status(data):
 def request_update(data, action, revision):
     if action not in ('accept','defer','reject','rollback'): raise ValueError('Invalid decision')
     status=update_status(data)
+    if status.get('state')=='deploying' or (data/'updates/request.json').exists(): raise ValueError('A decision is already pending')
     expected=status.get('previous_revision' if action=='rollback' else 'available_revision')
     if not status.get('enabled') or not expected or revision!=expected or not re.fullmatch(r'[0-9a-f]{40}',revision):
         raise ValueError('Revision unavailable; refresh first')
@@ -40,7 +41,7 @@ def save_view(data,obj):
     mode=obj.get('mode')
     if mode not in ('architecture','inventory'): raise ValueError('Invalid view mode')
     zoom=float(obj.get('zoom',1))
-    if not 1<=zoom<=8: raise ValueError('Invalid zoom')
+    if not 1<=zoom<=12: raise ValueError('Invalid zoom')
     view={'name':name,'mode':mode,'zoom':zoom,'scroll_x':max(0,int(obj.get('scroll_x',0))),
           'scroll_y':max(0,int(obj.get('scroll_y',0))),'search':str(obj.get('search',''))[:200],
           'saved_at':time.time(),'schema':1}
@@ -72,16 +73,42 @@ def resources(config):
     return result
 
 def connections(config):
+    """Report a configured path, reachability, and separately observed TCP traffic."""
     result=[]
+    try:
+        sockets=subprocess.run(['ss','-tinp','state','established'],capture_output=True,text=True,timeout=2,check=True).stdout
+    except (OSError,subprocess.SubprocessError): sockets=''
     for link in config.get('connections',[])[:30]:
-        row={'name':link.get('name',''),'source':link.get('source',''),'target':link.get('target',''),'state':'unknown'}
+        row={k:link.get(k,'') for k in ('name','source','target','evidence')}
+        row.update(state='unknown',svg_ids=link.get('svg_ids',[]),traffic_observed=False)
         if link.get('planned'): row['state']='planned'
         elif link.get('type')=='tcp':
             try:
-                with socket.create_connection((link['host'],int(link['port'])),timeout=1): row['state']='reachable'
-            except (OSError,ValueError,KeyError): row['state']='unreachable'
+                port=int(link['port'])
+                with socket.create_connection((link['host'],port),timeout=1): row['state']='reachable'
+                # An established source-process socket is distinct from a host-side probe.
+                service=link.get('source_unit')
+                if service:
+                    pid=subprocess.run(['systemctl','--user','show',service,'-p','MainPID','--value'],capture_output=True,text=True,timeout=2).stdout.strip()
+                    if pid.isdigit() and int(pid)>0:
+                        blocks=re.split(r'\n(?=\S)',sockets)
+                        for block in blocks:
+                            first=block.splitlines()[0] if block.splitlines() else ''
+                            if f'pid={pid},' in first and re.search(r':'+str(port)+r'(?:\s|$)',first):
+                                row['state']='connected'
+                                counts=re.findall(r'bytes_(?:sent|received):(\d+)',block)
+                                key=(link.get('name',''),first.split('users:')[0].strip())
+                                current=sum(map(int,counts))
+                                previous=_link_counters.get(key)
+                                row['traffic_observed']=bool(counts and previous is not None and current>previous)
+                                _link_counters[key]=current
+                                break
+            except (OSError,ValueError,KeyError,subprocess.SubprocessError): row['state']='unreachable'
         result.append(row)
+    if len(_link_counters)>2000:_link_counters.clear()
     return result
+
+_link_counters={}
 
 def provenance(config):
     def git(path,*args):
