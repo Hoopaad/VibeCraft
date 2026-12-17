@@ -1,5 +1,5 @@
 // Public reference architecture; no server endpoints, credentials, or live telemetry.
-const assets=Object.fromEntries(['core','pi','xi','psi','tau','phi','theta','iota','mu','delta','hoopaad'].map(id=>['./assets/'+id+'.svg','./assets/'+id+'.svg']));
+const assets={"./assets/xi.svg": "./assets/xi.svg", "./assets/theta.svg": "./assets/theta.svg", "./assets/tau.svg": "./assets/tau.svg", "./assets/psi.svg": "./assets/psi.svg", "./assets/pi.svg": "./assets/pi.svg", "./assets/phi.svg": "./assets/phi.svg", "./assets/mu.svg": "./assets/mu.svg", "./assets/iota.svg": "./assets/iota.svg", "./assets/hoopaad.svg": "./assets/hoopaad.svg", "./assets/delta.svg": "./assets/delta.svg", "./assets/core.svg": "./assets/core.svg"};
 const logo=id=>assets['./assets/'+id+'.svg']||null;
 const n=(id,name,sub,symbol,color,u,v,kind,record,description,flow,shape)=>({id,name,sub,symbol,color,u,v,kind,record,description,flow,shape,logo:logo(id)});
 export const nodes=[
@@ -18,9 +18,6 @@ export const nodes=[
  n('hermes','Hermes','Agent runtime','AI','#b15ce9',3.1,-10.1,'Infrastructure','Recorded component','Agent runtime and MCP integration. Recorded tools and skills connect selected Omega APIs.','ai','hermes'),
  n('hoopaad','Hoopaad','AI Ops','H','#9465e8',8.8,-9.2,'Infrastructure','Demo control','Hoopaad is the operations product family and owner of VibeCraft. Session interactions here are local synthetic simulations, not a connected agent runtime.','ai','ops')
 ];
-const products=nodes.filter(n=>n.kind==='Product'&&n.id!=='core');products.forEach((n,i)=>{const a=i*2*Math.PI/9;n.u=8*Math.cos(a);n.v=8*Math.sin(a)});
-const infra=nodes.filter(n=>n.kind==='Infrastructure');infra.forEach((n,i)=>{const a=i*2*Math.PI/8;n.u=14*Math.cos(a);n.v=14*Math.sin(a)});
-for(const [i,id,name,sub,shape] of [[4,'cpu','CPU','Host compute','rack'],[5,'ram','RAM','Host memory','rack'],[6,'disk','Storage','Host disks','storage'],[7,'docker','Docker','Container runtime','rack']]){const a=i*2*Math.PI/8;nodes.push(n(id,name,sub,id.toUpperCase(),'#8099bb',14*Math.cos(a),14*Math.sin(a),'Infrastructure','Live status pending','Read-only host inventory','sync',shape))}
 export const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
 export const flowColors={data:'#27d699',ai:'#b271ff',sync:'#ffc555',external:'#58c5ff'};
 export const edges=[
