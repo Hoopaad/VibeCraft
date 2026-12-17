@@ -3,3 +3,4 @@
 - Color industrial structures from local logos, separate status, support routing, camera controls, world editing, guided incidents and authenticated telemetry.
 - Add an opt-in Linux inventory exporter, scoped service telemetry and lower-cost geometry for large worlds.
 - Gate staging files on the existing authenticated status endpoint. Add negative schema, expired sample and outage tests. Preserve partial Git discovery on inaccessible directories.
+- Add a data-only Workshop fixture, browser and isolated session tests, agent workflow and deployment/rollback guide. Improve large-map labels, session expiry handling and resource navigation.

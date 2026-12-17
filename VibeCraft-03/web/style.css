@@ -48,3 +48,7 @@ dialog input,.position input{padding:8px;border:1px solid var(--line);background
 #tree details summary{color:var(--muted)}
 #tree details:first-child summary{color:var(--text)}
 #tree .flows{padding:5px 0 14px}
+#tree summary{padding:8px 0}
+#tree .entry{padding:4px 6px}
+#tree .flows button{min-height:26px}
+#tree .flows .action{justify-content:center;margin-top:6px}

@@ -177,9 +177,10 @@ function resize(){if(!renderer)return;let w=wrap.clientWidth,h=wrap.clientHeight
 function fit(){destination=null;if(!camera)return;controls.target.set(0,.55,0);camera.position.set(30,29,30);camera.zoom=nodes.length>50?.83:wrap.clientWidth>650?1.10:1;camera.updateProjectionMatrix();controls.update()}
 function focusSelected(){if(camera&&selected)destination=positions[selected].clone().add(new THREE.Vector3(0,1,0))}
 function rotate(angle){if(!camera)return;const diff=camera.position.clone().sub(controls.target);diff.applyAxisAngle(new THREE.Vector3(0,1,0),angle);camera.position.copy(controls.target).add(diff);controls.update()}
-function zoom(f){if(!camera)return;camera.zoom=THREE.MathUtils.clamp(camera.zoom*f,.45,4.2);camera.updateProjectionMatrix()}
-function project(p,element){const q=p.clone().project(camera);const w=wrap.clientWidth,h=wrap.clientHeight;element.style.left=(q.x*.5+.5)*w+'px';element.style.top=(-q.y*.5+.5)*h+'px';element.style.visibility=q.z<-1||q.z>1||Math.abs(q.x)>1.12||Math.abs(q.y)>1.15?'hidden':'visible'}
-function animate(){if(view==='list'||document.hidden)return;clock.update();const t=clock.getElapsed();if(destination){
+function zoom(f){if(!camera)return;camera.zoom=THREE.MathUtils.clamp(camera.zoom*f,.45,controls.maxZoom);camera.updateProjectionMatrix()}
+function project(p,element){const q=p.clone().project(camera);const w=frameWidth,h=frameHeight;element.style.left=(q.x*.5+.5)*w+'px';element.style.top=(-q.y*.5+.5)*h+'px';element.style.visibility=q.z<-1||q.z>1||Math.abs(q.x)>1.12||Math.abs(q.y)>1.15?'hidden':'visible'}
+let frameWidth,frameHeight
+function animate(){frameWidth=wrap.clientWidth;frameHeight=wrap.clientHeight;if(view==='list'||document.hidden)return;clock.update();const t=clock.getElapsed();if(destination){
  const delta=destination.clone().sub(controls.target).multiplyScalar(.14)
  controls.target.add(delta);camera.position.add(delta)
  camera.zoom+=(Math.min(12,extent/7)-camera.zoom)*.14
@@ -189,11 +190,12 @@ function animate(){if(view==='list'||document.hidden)return;clock.update();const
  controls.update();for(const [id,a] of Object.entries(avatars)){a.group.position.lerp(a.dest,.055);a.group.rotation.y=Math.atan2(camera.position.x-a.group.position.x,camera.position.z-a.group.position.z);project(a.group.position.clone().add(new THREE.Vector3(0,1.58,0)),a.bubble)}
  const taken=[]
  for(const [id,l] of Object.entries(labels)){
+   if(nodes.length>35&&camera.zoom<1.5&&id!==selected){l.el.style.visibility='hidden';continue}
    project(l.base.clone().add(new THREE.Vector3(0,-1.46,0)),l.el)
    const x=parseFloat(l.el.style.left),y=parseFloat(l.el.style.top)
-   const hide=id!==selected&&(nodes.length>35&&camera.zoom<1.5||taken.some(([a,b])=>Math.abs(a-x)<78&&Math.abs(b-y)<24))
+   const hide=l.el.style.visibility==='hidden'||id!==selected&&(taken.some(([a,b])=>Math.abs(a-x)<78&&Math.abs(b-y)<24))
    l.el.style.visibility=hide?'hidden':'visible'
-   if(!hide&&x>=0&&x<wrap.clientWidth&&y>=0&&y<wrap.clientHeight)taken.push([x,y])
+   if(!hide&&x>=0&&x<frameWidth&&y>=0&&y<frameHeight)taken.push([x,y])
  }
  for(const e of edgeItems){if(pause||!e.g.visible)continue;for(let i=0;i<e.dots.length;i++)e.dots[i].position.copy(e.curve.getPointAt(((e.direction==="reverse"||e.direction==="both"&&i===1)?1-(t*.13+i/3)%1:(t*.13+i/3)%1)))}
  renderer.render(scene,camera)}
@@ -226,7 +228,7 @@ function renderDetail(){const n=byId[selected];if(!n)return;detail.replaceChildr
  const fields={Type:n.kind,Inventory:world.telemetry?.timestamp,Version:n.version,Status:n.maturity||'Unverified',Record:n.record,Evidence:n.evidence,
  Parent:n.parent,Repository:n.repository,Upstream:n.upstream,Fork:n.forkOf,License:n.license,Checkout:n.localPath,
  Dependencies:world.dependencies?.filter(d=>d.a===n.id).map(d=>byId[d.b].name),
- Capabilities:n.capabilities,Drivers:n.drivers,Source:n.telemetry?.source,Time:n.telemetry?.timestamp,...n.telemetry?.metrics,...live[n.id]}
+ Capabilities:n.capabilities?.map(id=>world.capabilities.find(x=>x.id===id).name),Drivers:n.drivers?.map(id=>world.drivers.find(x=>x.id===id).name),Source:n.telemetry?.source,Time:n.telemetry?.timestamp,...n.telemetry?.metrics,...live[n.id]}
  for(const [k,v] of Object.entries(fields))if(v!=null&&String(v))detail.append(el('h3','',k),el('p','',String(v)))
  const edit=el('form','position')
  for(const key of ['u','v','angle']){
@@ -284,11 +286,12 @@ $('rotate-left').onclick=()=>rotate(-Math.PI/6);$('rotate-right').onclick=()=>ro
 $('command').onsubmit=e=>{e.preventDefault();let text=$('command-input').value.trim();if(!text)return;createSession(selected||nodes[0].id,text);$('command-input').value=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(activeChat){activeChat=null;chat.classList.add('hidden')}else closeDetail()}});
 
-const undoKey='undo:'+location.pathname+location.hash
+const undoKey='undo:'+location.pathname+location.hash+world.name
 const badge=document.querySelector('.snapshot'),caption=document.querySelector('.map-caption')
 badge.textContent=world.mode==='Live'?'Connecting':world.mode
 caption.textContent='V0.3.1   /   '+nodes.length+' objects   ·   '+edges.length+' connections'
 document.querySelector('.world-name b').textContent=world.name
+document.querySelector('.world-name img').hidden=world.name!=='Omega World'
 document.title='VibeCraft · '+world.name
 $('command').hidden=!simulated
 $('theme').onclick=()=>setTheme(model.theme==='night'?'day':'night')
@@ -298,11 +301,16 @@ function group(title,items,open=false){
  d.open=open;d.append(s,...items);$('tree').append(d)
 }
 const choose=n=>button(n.name,()=>selectNode(n.id),'entry')
-group('Products',nodes.filter(n=>n.kind==='Product').map(choose),false)
+group('Products',nodes.filter(n=>n.kind==='Product').map(choose),innerHeight>=840)
 if(matrix.length)group('Omega · 3 × 3',[$('matrix')])
 group('Tasks',(world.tasks||[]).map(t=>button(t.title,()=>selectNode(t.target),'entry')))
 group('Agents & sessions',[...(world.agents||[]).map(a=>el('p','',a.name)),$('agent-list')],simulated)
-group('Infrastructure',nodes.filter(n=>!['Product','Repository'].includes(n.kind)).map(choose))
+for(const [title,kinds] of [['Devices',['Device','Room','Enclosure']],['Resources',['Resource','Model']],['Services',['Service']]]){
+ const entries=nodes.filter(n=>kinds.includes(n.kind)).map(choose)
+ if(entries.length)group(title,entries)
+}
+const otherNodes=nodes.filter(n=>!['Product','Repository','Device','Room','Enclosure','Resource','Model','Service'].includes(n.kind))
+if(otherNodes.length)group('Infrastructure',otherNodes.map(choose))
 group('Code & drivers',[...nodes.filter(n=>n.kind==='Repository').map(choose),
  ...(world.dependencies||[]).map(d=>button(byId[d.a].name+' → '+byId[d.b].name,()=>selectNode(d.a),'entry')),
  ...(world.drivers||[]).map(d=>el('p','',[d.name,d.instructions,...d.tools||[],...d.interfaces||[]].join(' · ')))])
@@ -366,6 +374,12 @@ renderMatrix();renderAgents();renderList();initWorld();setTheme(model.theme,fals
 controls?.addEventListener('start',()=>destination=null)
 if(world.mode==='Live'&&location.pathname.startsWith('/rnd/'))monitor(nodes,(label,metrics)=>{
  badge.textContent=label;live=metrics
+ if(label.startsWith('Sign in')){
+   sessionStorage.removeItem(location.pathname+'world')
+   sessionStorage.removeItem(undoKey)
+   location.reload()
+   return
+ }
  if(selected&&!detail.contains(document.activeElement))renderDetail()
 })
 else if(world.mode==='Live')badge.textContent='Offline'
