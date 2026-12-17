@@ -9,7 +9,9 @@ errors = []
 
 def run(*args):
     try:
-        return subprocess.check_output(args, text=True, timeout=8, stderr=subprocess.DEVNULL).strip()
+        result = subprocess.run(args, text=True, timeout=45 if args[0]=='find' else 8, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if result.returncode: errors.append(args[0])
+        return result.stdout.strip()
     except (OSError, subprocess.SubprocessError):
         errors.append(str(args[0]))
         return ''
@@ -65,13 +67,13 @@ for gitdir in run('find',str(home),'-maxdepth','4','-type','d','-name','.git','-
     root=Path(gitdir).parent
     ref=run('git','-C',str(root),'rev-parse','--short','HEAD')
     item=add(str(root.relative_to(home)),'Repository','git','Local checkout',version=ref or 'Unknown')
-    for remote in ('origin','upstream'):
+    for remote in set(run('git','-C',str(root),'remote').split()) & {'origin','upstream'}:
         url=run('git','-C',str(root),'remote','get-url',remote)
         match=re.fullmatch(r'(?:https://github.com/|git@github.com:)([\w.-]+/[\w.-]+)',url)
         if not match:continue
         repo=match[1].removesuffix('.git')
         key=uid('github/'+repo)
-        external[key]=dict(id=key,name=repo,kind='Repository',color='#8062df',sub='GitHub remote',shape='storage')
+        external[key]=dict(id=key,name=repo,kind='Repository',color='#8062df',sub='GitHub remote',shape="storage")
         item['repository' if remote=='origin' else 'upstream']=key
         connect(key,item['id'],'git remote '+remote)
     for name,_,_,_,_,_,path in rows:
