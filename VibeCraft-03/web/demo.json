@@ -1,0 +1,459 @@
+{
+  "name": "Omega World",
+  "mode": "Simulation",
+  "nodes": [
+    {
+      "id": "core",
+      "name": "Omega",
+      "sub": "AI Agent · MCP",
+      "symbol": "Ω",
+      "color": "#CC0000",
+      "u": 0,
+      "v": 0,
+      "kind": "Product",
+      "record": "Recorded prototype",
+      "description": "Central AI agent and MCP service. A recorded prototype connects Hermes with local inference and selected skills/API tools. Independent end-to-end acceptance has not been verified.",
+      "flow": "ai",
+      "shape": "core",
+      "logo": "./assets/core.svg"
+    },
+    {
+      "id": "pi",
+      "name": "Ω.Pi",
+      "sub": "RPC / Node",
+      "symbol": "Π",
+      "color": "#0047B3",
+      "u": -9,
+      "v": -2.7,
+      "kind": "Product",
+      "record": "Recorded components",
+      "description": "Multi-chain RPC routing and node access. eRPC and a TRON node were recorded in the R&D inventory.",
+      "flow": "data",
+      "shape": "rack",
+      "logo": "./assets/pi.svg"
+    },
+    {
+      "id": "xi",
+      "name": "Ω.Xi",
+      "sub": "Explorer",
+      "symbol": "Ξ",
+      "color": "#006D77",
+      "u": -4.5,
+      "v": -4.7,
+      "kind": "Product",
+      "record": "Target product",
+      "description": "Blockchain explorer: blocks, addresses, transactions and contract verification. The historical Xi media experiment is not evidence of Explorer completion.",
+      "flow": "data",
+      "shape": "rack",
+      "logo": "./assets/xi.svg"
+    },
+    {
+      "id": "psi",
+      "name": "Ω.Psi",
+      "sub": "Analytics",
+      "symbol": "Ψ",
+      "color": "#F2B705",
+      "u": 4.8,
+      "v": -4.6,
+      "kind": "Product",
+      "record": "Recorded experiment",
+      "description": "On-chain analytics; Psi V4 API, indexer, ClickHouse and PostgreSQL components were recorded as an experimental stack.",
+      "flow": "sync",
+      "shape": "analytics",
+      "logo": "./assets/psi.svg"
+    },
+    {
+      "id": "tau",
+      "name": "Ω.Tau",
+      "sub": "Tokenization",
+      "symbol": "Τ",
+      "color": "#0F172A",
+      "u": 9.6,
+      "v": -2.8,
+      "kind": "Product",
+      "record": "Target product",
+      "description": "Token issuance and lifecycle management, including Tokenomist toolkit integration. Deployment and AI acceptance are unverified.",
+      "flow": "external",
+      "shape": "mint",
+      "logo": "./assets/tau.svg"
+    },
+    {
+      "id": "theta",
+      "name": "Ω.Theta",
+      "sub": "Wallets",
+      "symbol": "Θ",
+      "color": "#F7931A",
+      "u": 7.1,
+      "v": 7.2,
+      "kind": "Product",
+      "record": "Target product",
+      "description": "User-controlled custody, signing, account and wallet operations. No wallet transactions are exposed by this preview.",
+      "flow": "external",
+      "shape": "vault",
+      "logo": "./assets/theta.svg"
+    },
+    {
+      "id": "phi",
+      "name": "Ω.Phi",
+      "sub": "Payments",
+      "symbol": "Φ",
+      "color": "#008A00",
+      "u": -7.5,
+      "v": 7.2,
+      "kind": "Product",
+      "record": "Target product",
+      "description": "Fiat and digital asset payment and settlement services. Target definition only; no payment execution.",
+      "flow": "data",
+      "shape": "mint",
+      "logo": "./assets/phi.svg"
+    },
+    {
+      "id": "iota",
+      "name": "Ω.Iota",
+      "sub": "Identity",
+      "symbol": "Ι",
+      "color": "#5B3FD9",
+      "u": -10,
+      "v": 2.4,
+      "kind": "Product",
+      "record": "Target product",
+      "description": "Blockchain identity, authentication, permissions and credentials. Target definition.",
+      "flow": "external",
+      "shape": "vault",
+      "logo": "./assets/iota.svg"
+    },
+    {
+      "id": "mu",
+      "name": "Ω.Mu",
+      "sub": "Messenger",
+      "symbol": "Μ",
+      "color": "#6FA8DC",
+      "u": 10,
+      "v": 2.5,
+      "kind": "Product",
+      "record": "Target product",
+      "description": "Messaging, mail and multimedia. The target product is not a proof of deployment.",
+      "flow": "external",
+      "shape": "rack",
+      "logo": "./assets/mu.svg"
+    },
+    {
+      "id": "delta",
+      "name": "Ω.Delta",
+      "sub": "Storage / Proofs",
+      "symbol": "Δ",
+      "color": "#7A0E56",
+      "u": -0.2,
+      "v": 7.6,
+      "kind": "Product",
+      "record": "Recorded components",
+      "description": "Storage and blockchain proofs; IPFS and transcript experiments were recorded. Product mapping and production readiness remain unverified.",
+      "flow": "sync",
+      "shape": "storage",
+      "logo": "./assets/delta.svg"
+    },
+    {
+      "id": "gpu",
+      "name": "GPU Cluster",
+      "sub": "2 × RTX A1000",
+      "symbol": "GPU",
+      "color": "#8cc838",
+      "u": -8.1,
+      "v": -9.2,
+      "kind": "Resource",
+      "record": "Recorded hardware",
+      "description": "Recorded host inventory: two NVIDIA RTX A1000 devices, approximately 8 GB VRAM each. No utilization measurements in this public preview.",
+      "flow": "sync",
+      "shape": "gpu",
+      "logo": null
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "sub": "Local inference",
+      "symbol": "LLM",
+      "color": "#a991ef",
+      "u": -2.6,
+      "v": -10.1,
+      "kind": "Service",
+      "record": "Recorded component",
+      "description": "Local inference service. Recorded configuration used Qwen3.5 9B Q8; smaller model also available.",
+      "flow": "ai",
+      "shape": "inference",
+      "logo": null
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "sub": "Agent runtime",
+      "symbol": "AI",
+      "color": "#b15ce9",
+      "u": 3.1,
+      "v": -10.1,
+      "kind": "Service",
+      "record": "Recorded component",
+      "description": "Agent runtime and MCP integration. Recorded tools and skills connect selected Omega APIs.",
+      "flow": "ai",
+      "shape": "hermes",
+      "logo": null
+    },
+    {
+      "id": "hoopaad",
+      "name": "Hoopaad",
+      "sub": "AI Ops",
+      "symbol": "H",
+      "color": "#0F0F78",
+      "u": 8.8,
+      "v": -9.2,
+      "kind": "Service",
+      "record": "Demo control",
+      "description": "Hoopaad is the operations product family and owner of VibeCraft. Session interactions here are local synthetic simulations, not a connected agent runtime.",
+      "flow": "ai",
+      "shape": "ops",
+      "logo": "./assets/hoopaad.svg"
+    }
+  ],
+  "edges": [
+    {
+      "a": "gpu",
+      "b": "ollama",
+      "flow": "sync",
+      "state": "recorded",
+      "description": "Local hardware → inference",
+      "id": "link0",
+      "direction": "forward"
+    },
+    {
+      "a": "ollama",
+      "b": "hermes",
+      "flow": "ai",
+      "state": "recorded",
+      "description": "Local model provider",
+      "id": "link1",
+      "direction": "forward"
+    },
+    {
+      "a": "hermes",
+      "b": "core",
+      "flow": "ai",
+      "state": "recorded",
+      "description": "Agent runtime and tools",
+      "id": "link2",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "pi",
+      "flow": "data",
+      "state": "recorded",
+      "description": "Recorded API integration test",
+      "id": "link3",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "xi",
+      "flow": "data",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link4",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "psi",
+      "flow": "sync",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link5",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "tau",
+      "flow": "external",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link6",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "theta",
+      "flow": "external",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link7",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "phi",
+      "flow": "data",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link8",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "iota",
+      "flow": "external",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link9",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "mu",
+      "flow": "external",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link10",
+      "direction": "forward"
+    },
+    {
+      "a": "core",
+      "b": "delta",
+      "flow": "sync",
+      "state": "target",
+      "description": "Target AI-driver/service contract",
+      "id": "link11",
+      "direction": "forward"
+    },
+    {
+      "a": "pi",
+      "b": "psi",
+      "flow": "sync",
+      "state": "target",
+      "description": "Data ingestion contract",
+      "id": "link12",
+      "direction": "forward"
+    },
+    {
+      "a": "hoopaad",
+      "b": "hermes",
+      "flow": "ai",
+      "state": "demo",
+      "description": "Simulated operator session",
+      "id": "link13",
+      "direction": "forward"
+    }
+  ],
+  "matrix": [
+    "pi",
+    "xi",
+    "psi",
+    "tau",
+    "theta",
+    "phi",
+    "iota",
+    "mu",
+    "delta"
+  ],
+  "agents": [
+    {
+      "id": "hoopaad-agent",
+      "name": "Hoopaad"
+    }
+  ],
+  "instances": [
+    {
+      "id": "demo",
+      "agent": "hoopaad-agent",
+      "host": "hoopaad"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s1",
+      "target": "pi",
+      "status": "working",
+      "title": "Inspect RPC compatibility",
+      "instance": "demo",
+      "avatar": "a1"
+    },
+    {
+      "id": "s2",
+      "target": "ollama",
+      "status": "working",
+      "title": "Test local model API",
+      "instance": "demo",
+      "avatar": "a2"
+    },
+    {
+      "id": "s3",
+      "target": "psi",
+      "status": "waiting",
+      "title": "Review indexing contract",
+      "instance": "demo",
+      "avatar": "a3"
+    },
+    {
+      "id": "s4",
+      "target": "theta",
+      "status": "working",
+      "title": "Review wallet driver",
+      "instance": "demo",
+      "avatar": "a4"
+    },
+    {
+      "id": "s5",
+      "target": "delta",
+      "status": "working",
+      "title": "Check proof interface",
+      "instance": "demo",
+      "avatar": "a5"
+    }
+  ],
+  "avatars": [
+    {
+      "id": "a1"
+    },
+    {
+      "id": "a2"
+    },
+    {
+      "id": "a3"
+    },
+    {
+      "id": "a4"
+    },
+    {
+      "id": "a5"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Inspect RPC compatibility",
+      "target": "pi",
+      "session": "s1"
+    },
+    {
+      "id": "t2",
+      "title": "Test local model API",
+      "target": "ollama",
+      "session": "s2"
+    },
+    {
+      "id": "t3",
+      "title": "Review indexing contract",
+      "target": "psi",
+      "session": "s3"
+    },
+    {
+      "id": "t4",
+      "title": "Review wallet driver",
+      "target": "theta",
+      "session": "s4"
+    },
+    {
+      "id": "t5",
+      "title": "Check proof interface",
+      "target": "delta",
+      "session": "s5"
+    }
+  ]
+}

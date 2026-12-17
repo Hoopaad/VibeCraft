@@ -28,8 +28,6 @@ def main():
                     data=inventory() if self.path.endswith('inventory') else json.loads(world.read_text())
                     body=json.dumps(data).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(body)
                 except (OSError,ValueError): self.send_error(500,'Invalid local data')
-            elif self.path.startswith('/vendor/'):
-                self.directory=str(ROOT);super().do_GET()
             else: super().do_GET()
     print(f'VibeCraft Local: http://127.0.0.1:{a.port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',a.port),Handler).serve_forever()
