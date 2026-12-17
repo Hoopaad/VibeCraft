@@ -1,5 +1,6 @@
 # V0.3.2
 - Add an optional cluster tree, scope layouts and reversible connection aggregation. Preserve flat worlds and the full inventory.
+- Add scene transitions, zoom thresholds, cluster counts, breadcrumbs, deep search, ancestry and inspector-only properties.
 
 # V0.3.1
 - Package Three.js inside web/ for direct serving. Separate the snapshot and simulation from the renderer. Add JSON Schema and graph validation.

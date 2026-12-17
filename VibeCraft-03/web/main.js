@@ -2,11 +2,17 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {world,load,reset,nodes,byId,edges,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
+import {world,load,reset,nodes as inventory,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
 import {monitor} from './live.js'
+import {hierarchy} from './hierarchy.js'
+const graph=hierarchy(world)
+const layered=graph.groups.size>0
+let scope=graph.initial, portrait=innerWidth<700
+let {nodes,edges}=graph.project(scope,portrait)
+const byId=Object.fromEntries(graph.records)
 const simulated=world.mode==='Simulation'
 let pause=false, destination=null, scenario='', live={}
-const extent=Math.max(13,...nodes.map(n=>Math.max(Math.abs(n.u),Math.abs(n.v))+(n.dimensions?Math.max(...n.dimensions)/2:1)))
+let extent=Math.max(13,...nodes.map(n=>Math.max(Math.abs(n.u),Math.abs(n.v))+(n.dimensions?Math.max(...n.dimensions)/2:1)))
 
 
 const $=id=>document.getElementById(id), el=(tag,cls,text)=>{const v=document.createElement(tag);if(cls)v.className=cls;if(text!==undefined)v.textContent=text;return v};
@@ -60,7 +66,7 @@ function initWorld(){
  chrome.dark=material('#131824','#494f61',{metalness:.35,roughness:.55});
  chrome.robot=material('#d6d5e4','#e9e7f1',{metalness:.25,roughness:.22});
  chrome.robotFace=material('#110e20','#151326',{metalness:.15,roughness:.25});
- nodes.forEach(buildNode);edges.forEach(buildEdge);
+ buildScene()
  new ResizeObserver(resize).observe(wrap);resize();worldReady=true;fit();setTheme(model.theme,false);syncAvatars();
  canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('pointerdown',e=>lastMove={x:e.clientX,y:e.clientY});
  canvas.addEventListener('pointerup',e=>{if(!lastMove||Math.hypot(e.clientX-lastMove.x,e.clientY-lastMove.y)>6||e.button!==0)return;const r=canvas.getBoundingClientRect();const mouse=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(mouse,camera);const hits=rc.intersectObjects([...Object.values(buildings),...Object.values(avatars).map(a=>a.group)],true);for(const h of hits){let o=h.object;while(o&&!o.userData.node&&!o.userData.session)o=o.parent;if(o?.userData.session){openChat(o.userData.session);break}if(o?.userData.node){selectNode(o.userData.node);break}}});
@@ -72,6 +78,7 @@ function buildNode(n){
  let g=new THREE.Group();g.position.copy(positions[n.id]);g.userData.node=n.id;scene.add(g);buildings[n.id]=g;
  const core=n.shape==='core',col=n.color,a=shine(col)
  g.rotation.y=(n.angle||0)*Math.PI/180
+ if(n.importance)g.scale.setScalar(n.importance)
  if(n.dimensions){
    const [w,h,d]=n.dimensions
    if(['Device','Room','Enclosure'].includes(n.kind)){
@@ -131,10 +138,16 @@ function buildNode(n){
  }
  const marker=button('',()=>selectNode(n.id),'world-label');marker.dataset.node=n.id;marker.setAttribute('aria-label',n.name+' '+n.sub);
  if(n.logo)marker.append(pic(n));else{let s=el('span','infra-icon',n.symbol);s.style.color=n.color;s.style.fontSize='17px';s.style.fontWeight='800';marker.append(s)}
+ if(n.count){
+   marker.classList.add('cluster-label')
+   marker.title=n.name+' · '+n.count+' records · double click to enter'
+   marker.ondblclick=()=>navigate(n.id)
+   marker.append(el('strong','',n.count))
+ }
  const desc=el('span');desc.append(el('b','',n.name),el('small','',n.sub));marker.append(desc);$('labels').append(marker);labels[n.id]={el:marker,base:positions[n.id].clone().add(new THREE.Vector3(0,core?1.88:1.55,0))};
 }
 function buildEdge(e){
- const a=byId[e.a],b=byId[e.b],du=b.u-a.u,dv=b.v-a.v,dist=Math.hypot(du,dv),start={u:a.u+du/dist*1.58,v:a.v+dv/dist*1.58},end={u:b.u-du/dist*1.5,v:b.v-dv/dist*1.5};
+ const a=nodes.find(n=>n.id===e.a),b=nodes.find(n=>n.id===e.b),du=b.u-a.u,dv=b.v-a.v,dist=Math.hypot(du,dv),start={u:a.u+du/dist*1.58,v:a.v+dv/dist*1.58},end={u:b.u-du/dist*1.5,v:b.v-dv/dist*1.5};
  // Turn along an orthogonal channel; junctions are highlighted without representing bandwidth.
  const mid=(start.v+end.v)/2;
  const pts=(e.route?[vec(a.u,a.v,.13),...e.route.map(([u,v])=>vec(u,v,.13)),vec(b.u,b.v,.13)]:[vec(start.u,start.v,.12),vec(start.u,mid,.12),vec(end.u,mid,.12),vec(end.u,end.v,.12)]).filter((p,i,arr)=>!i||p.distanceTo(arr[i-1])>.015);
@@ -148,7 +161,13 @@ function buildEdge(e){
  }
  const dots=[];for(let k=0;k<3;k++){const p=mesh(g,new THREE.SphereGeometry(.09,10,8),lit('#ffffff',.95),0,0,0);p.castShadow=false;dots.push(p)}
  for(const p of [pts[0],pts.at(-1)]){const d=mesh(g,new THREE.SphereGeometry(.10,10,8),lit(col),p.x,p.y,p.z);d.castShadow=false}
- edgeItems.push({...e,g,curve,dots,segments});
+ let counter
+ if(e.links?.length>1){
+   counter=button('×'+e.links.length,()=>connections(e),'bundle')
+   counter.title=e.links.length+' recorded connections · not traffic'
+   $('labels').append(counter)
+ }
+ edgeItems.push({...e,g,curve,dots,segments,counter});
 }
 function syncAvatars(){
  if(!worldReady)return;
@@ -173,9 +192,9 @@ function syncAvatars(){
 
  }
 }
-function resize(){if(!renderer)return;let w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const vertical=Math.max(extent*1.65,extent*2.12/aspect);camera.left=-vertical*aspect/2;camera.right=vertical*aspect/2;camera.top=vertical/2;camera.bottom=-vertical/2;camera.updateProjectionMatrix()}
-function fit(){destination=null;if(!camera)return;controls.target.set(0,.55,0);camera.position.set(30,29,30);camera.zoom=nodes.length>50?.83:wrap.clientWidth>650?1.10:1;camera.updateProjectionMatrix();controls.update()}
-function focusSelected(){if(camera&&selected)destination=positions[selected].clone().add(new THREE.Vector3(0,1,0))}
+function resize(){if(!renderer)return;let w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);const aspect=w/h;const vertical=layered?sceneHeight(aspect):Math.max(extent*1.65,extent*2.12/aspect);camera.left=-vertical*aspect/2;camera.right=vertical*aspect/2;camera.top=vertical/2;camera.bottom=-vertical/2;camera.updateProjectionMatrix()}
+function fit(){destination=null;if(!camera)return;controls.target.set(0,.55,0);camera.position.set(30,29,30);camera.zoom=layered?1:nodes.length>50?.83:wrap.clientWidth>650?1.10:1;camera.updateProjectionMatrix();controls.update()}
+function focusSelected(){if(camera&&selected&&positions[selected])destination=positions[selected].clone().add(new THREE.Vector3(0,1,0))}
 function rotate(angle){if(!camera)return;const diff=camera.position.clone().sub(controls.target);diff.applyAxisAngle(new THREE.Vector3(0,1,0),angle);camera.position.copy(controls.target).add(diff);controls.update()}
 function zoom(f){if(!camera)return;camera.zoom=THREE.MathUtils.clamp(camera.zoom*f,.45,controls.maxZoom);camera.updateProjectionMatrix()}
 function project(p,element){const q=p.clone().project(camera);const w=frameWidth,h=frameHeight;element.style.left=(q.x*.5+.5)*w+'px';element.style.top=(-q.y*.5+.5)*h+'px';element.style.visibility=q.z<-1||q.z>1||Math.abs(q.x)>1.12||Math.abs(q.y)>1.15?'hidden':'visible'}
@@ -183,9 +202,9 @@ let frameWidth,frameHeight
 function animate(){frameWidth=wrap.clientWidth;frameHeight=wrap.clientHeight;if(view==='list'||document.hidden)return;clock.update();const t=clock.getElapsed();if(destination){
  const delta=destination.clone().sub(controls.target).multiplyScalar(.14)
  controls.target.add(delta);camera.position.add(delta)
- camera.zoom+=(Math.min(12,extent/7)-camera.zoom)*.14
+ camera.zoom+=((layered?1.45:Math.min(12,extent/7))-camera.zoom)*.14
  camera.updateProjectionMatrix()
- if(delta.length()<.002&&Math.abs(camera.zoom-Math.min(12,extent/7))<.02)destination=null
+ if(delta.length()<.002&&Math.abs(camera.zoom-(layered?1.45:Math.min(12,extent/7)))<.02)destination=null
  }
  controls.update();for(const [id,a] of Object.entries(avatars)){a.group.position.lerp(a.dest,.055);a.group.rotation.y=Math.atan2(camera.position.x-a.group.position.x,camera.position.z-a.group.position.z);project(a.group.position.clone().add(new THREE.Vector3(0,1.58,0)),a.bubble)}
  const taken=[]
@@ -193,14 +212,19 @@ function animate(){frameWidth=wrap.clientWidth;frameHeight=wrap.clientHeight;if(
    if(nodes.length>35&&camera.zoom<1.5&&id!==selected){l.el.style.visibility='hidden';continue}
    project(l.base.clone().add(new THREE.Vector3(0,-1.46,0)),l.el)
    const x=parseFloat(l.el.style.left),y=parseFloat(l.el.style.top)
-   const hide=l.el.style.visibility==='hidden'||id!==selected&&(taken.some(([a,b])=>Math.abs(a-x)<78&&Math.abs(b-y)<24))
+   const hide=l.el.style.visibility==='hidden'||id!==selected&&(taken.some(([a,b])=>Math.abs(a-x)<(portrait?53:78)&&Math.abs(b-y)<24))
    l.el.style.visibility=hide?'hidden':'visible'
    if(!hide&&x>=0&&x<frameWidth&&y>=0&&y<frameHeight)taken.push([x,y])
  }
- for(const e of edgeItems){if(pause||!e.g.visible)continue;for(let i=0;i<e.dots.length;i++)e.dots[i].position.copy(e.curve.getPointAt(((e.direction==="reverse"||e.direction==="both"&&i===1)?1-(t*.13+i/3)%1:(t*.13+i/3)%1)))}
+ for(const e of edgeItems){
+   if(e.counter){
+     e.counter.hidden=!e.g.visible||!e.dots[0].visible
+     if(!e.counter.hidden)project(e.curve.getPointAt(.5),e.counter)
+   }
+   if(pause||!e.g.visible)continue;for(let i=0;i<e.dots.length;i++)e.dots[i].position.copy(e.curve.getPointAt(((e.direction==="reverse"||e.direction==="both"&&i===1)?1-(t*.13+i/3)%1:(t*.13+i/3)%1)))}
  renderer.render(scene,camera)}
 function setTheme(theme,doSave=true){model.theme=theme;document.documentElement.dataset.theme=theme;const day=theme==='day';$('theme').setAttribute('aria-pressed',String(day));if(scene){scene.background.set(day?'#d8dbe7':'#0b0e17');scene.fog.color.set(day?'#d8dbe7':'#0b0e17');for(const {m,dark,day:d} of themeMats)m.color.set(day?d:dark);chrome.ambient.color.set(day?'#ffffff':'#c9d2fa');chrome.ambient.groundColor.set(day?'#9da6bd':'#151424');chrome.ambient.intensity=day?2.5:2.7;chrome.fill.intensity=day?.34:.70;chrome.key.color.set(day?'#fff8ee':'#dce5ff');chrome.key.intensity=day?2.45:2.55;chrome.rim.intensity=day?.85:1.4;renderer.toneMappingExposure=day?1.06:1.22}if(doSave)save()}
-function setView(v){destination=null;view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('list-view').classList.toggle('hidden',v!=='list');wrap.classList.toggle('hidden',v==='list'||!worldReady);if(v==='list'){renderList();return}if(!worldReady){setView('list');return}resize();if(v==='world')fit();else{controls.target.set(0,0,0);camera.position.set(.03,48,.03);camera.zoom=1;camera.updateProjectionMatrix();controls.update()}}
+function setView(v){document.body.classList.toggle('registry',v==='list');destination=null;view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('list-view').classList.toggle('hidden',v!=='list');wrap.classList.toggle('hidden',v==='list'||!worldReady);if(v==='list'){renderList();return}if(!worldReady){setView('list');return}resize();if(v==='world')fit();else{controls.target.set(0,0,0);camera.position.set(.03,48,.03);camera.zoom=1;camera.updateProjectionMatrix();controls.update()}}
 function updateHighlight(){const neighbors=new Set(selected?[selected]:[]);for(const e of edges)if(e.a===selected)neighbors.add(e.b);else if(e.b===selected)neighbors.add(e.a);
  for(const [id,l] of Object.entries(labels)){l.el.classList.toggle('selected',id===selected);l.el.classList.toggle('dim',!!selected&&!neighbors.has(id))}
  for(const [id,g] of Object.entries(buildings)){
@@ -222,26 +246,52 @@ const detail=$('detail'),chat=$('chat');
 function overlayHeader(container,title,subtitle,n,close){const h=el('div','overlay-head');if(n?.logo)h.append(pic(n));else if(n==='agent'){const i=el('div','agent-icon');i.append(el('i'));h.append(i)}
  const t=el('div');t.append(el('h2','',title),el('small','',subtitle));h.append(t,button('×',close,'close'));container.append(h)}
 function closeDetail(){detail.classList.add('hidden');selected=null;updateHighlight();activePanel='World';document.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel==='World'))}
-function selectNode(id){document.body.classList.remove('browse');selected=id;if(view!=='list')focusSelected();activePanel='Services';updateHighlight();renderDetail();if(view==='list')renderList()}
-function renderDetail(){const n=byId[selected];if(!n)return;detail.replaceChildren();detail.classList.remove('hidden');overlayHeader(detail,n.name,n.sub,n,closeDetail);
+function selectNode(id){
+ if(layered&&(!positions[id]||view==='list')){
+   const parent=graph.owner.get(id)||'root'
+   navigate(parent,id)
+   if(view==='list')setView('world')
+ }
+ document.body.classList.remove('browse');selected=id;if(view!=='list')focusSelected();activePanel='Services';updateHighlight();renderDetail();if(view==='list')renderList()}
+function renderDetail(){const n=nodes.find(x=>x.id===selected)||byId[selected];if(!n)return;detail.replaceChildren();detail.classList.remove('hidden');overlayHeader(detail,n.name,n.sub,n,closeDetail);
+ if(n.count)detail.append(button('Enter cluster · '+n.count,()=>navigate(n.id)))
  detail.append(el('p','',n.description||n.sub||n.kind))
- const fields={Type:n.kind,Inventory:world.telemetry?.timestamp,Version:n.version,Status:n.maturity||'Unverified',Record:n.record,Evidence:n.evidence,
+ const fields={Type:n.kind,...n.inspector,PID:n.pid,Ports:n.ports,Path:n.path,Runtime:n.state,Configuration:n.settings,Inventory:world.telemetry?.timestamp,Version:n.version,Status:n.maturity||'Unverified',Record:n.record,Evidence:n.evidence,
  Parent:n.parent,Repository:n.repository,Upstream:n.upstream,Fork:n.forkOf,License:n.license,Checkout:n.localPath,
  Dependencies:world.dependencies?.filter(d=>d.a===n.id).map(d=>byId[d.b].name),
  Capabilities:n.capabilities?.map(id=>world.capabilities.find(x=>x.id===id).name),Drivers:n.drivers?.map(id=>world.drivers.find(x=>x.id===id).name),Source:n.telemetry?.source,Time:n.telemetry?.timestamp,...n.telemetry?.metrics,...live[n.id]}
- for(const [k,v] of Object.entries(fields))if(v!=null&&String(v))detail.append(el('h3','',k),el('p','',String(v)))
+ const field=(key,value)=>{
+   if(value==null||!String(value))return
+   if(typeof value==='object'&&!Array.isArray(value)){
+     for(const [k,v] of Object.entries(value))field(key+' · '+k,v)
+   }else detail.append(el('h3','',key),el('p','',String(value)))
+ }
+ for(const [k,v] of Object.entries(fields))field(k,v)
+ if(layered){
+   const ids=new Set(graph.leaves(n.id))
+   const related=world.edges.filter(e=>ids.has(e.a)||ids.has(e.b))
+   if(related.length)detail.append(button('Inspect '+related.length+' links',()=>connections({links:related.map(e=>e.id)}),'action secondary'))
+   if(n.count)detail.append(button('Browse members',()=>menu(n.name,...[...ids].map(id=>button(byId[id].name,()=>{dialog.close();selectNode(id)},'entry'))),'action secondary'))
+ }
  const edit=el('form','position')
  for(const key of ['u','v','angle']){
    const input=el('input');input.type='number';input.step='any';input.required=true;input.name=key;input.value=n[key]||0
    edit.append(key,input)
  }
  edit.append(el('button','action','Move'))
- edit.onsubmit=e=>{e.preventDefault();const next=structuredClone(world);const item=next.nodes.find(x=>x.id===n.id)
+ edit.onsubmit=e=>{e.preventDefault();const next=structuredClone(world);let item=next.nodes.find(x=>x.id===n.id)
+ if(layered){
+   const slots=next.placements??=[]
+   item=slots.find(x=>x.node===n.id&&x.scope===scope)
+   if(!item){item={node:n.id,scope,u:n.u,v:n.v};slots.push(item)}
+   if(portrait)item=item.mobile??={}
+   sessionStorage.setItem(undoKey+'-scope',scope)
+ }
  for(const [k,v] of new FormData(edit))item[k]=Number(v)
  try{sessionStorage.setItem(undoKey,JSON.stringify(world));load(next)}catch(err){toast(err.message)}}
  detail.append(edit,el('h3','','Connections'))
 
- for(const e of edges.filter(e=>e.a===n.id||e.b===n.id)){const other=byId[e.a===n.id?e.b:e.a];const row=button('',()=>selectNode(other.id),'mini-row');if(other.logo)row.append(pic(other));row.append(el('b','',other.name),el('small','',e.state));row.title=e.description;row.append(el('small','',e.description||e.flow));detail.append(row)}
+ for(const e of edges.filter(e=>e.a===n.id||e.b===n.id)){const other=byId[e.a===n.id?e.b:e.a];const row=button('',()=>e.links?.length>1?connections(e):selectNode(other.id),'mini-row');if(other.logo)row.append(pic(other));row.append(el('b','',other.name),el('small','',e.state));row.title=e.description;row.append(el('small','',e.description||e.flow));detail.append(row)}
  if(simulated&&n.kind==='Product'){
  const level=model.levels[n.id]||0;detail.append(el('h3','','Simulated acceptance gates'));
  const l=el('div','status-line');l.style.setProperty('--c',stageColors[level]);l.append(el('i'),el('b','',level?'L'+(level-1)+' · '+stages[level]:stages[0]));detail.append(l);
@@ -252,8 +302,19 @@ function renderDetail(){const n=byId[selected];if(!n)return;detail.replaceChildr
  const acts=el('div','overlay-actions');acts.append(button('Focus building',()=>{if(view==='list')setView('world');focusSelected()},'action secondary'),button('Assign agent',()=>{createSession(n.id,'Review '+n.name+' '+n.sub)},'action'));if(!simulated)acts.lastChild.remove();detail.append(acts);
 
 }
-function renderList(){const list=$('list-view');list.replaceChildren(el('h2','','Architecture registry'));const tbl=el('table');const thead=el('thead'),tr=el('tr');['Entity','Function','Evidence','Simulated gate'].forEach(x=>tr.append(el('th','',x)));thead.append(tr);tbl.append(thead);const tb=el('tbody');
- for(const n of nodes){const row=el('tr'),first=el('td'),b=button('',()=>selectNode(n.id),'');if(n.logo)b.append(pic(n));b.append(el('b','',n.name));first.append(b);row.append(first,el('td','',n.sub),el('td','',n.record),el('td','state-cell',n.kind==='Product'?(model.levels[n.id]?'L'+(model.levels[n.id]-1)+' '+stages[model.levels[n.id]]:stages[0]):'—'));tb.append(row)}tbl.append(tb);list.append(tbl)}
+function renderList(ancestry=false){const list=$('list-view');list.replaceChildren(el('h2','',ancestry?'Code ancestry':'Inventory · '+inventory.length+' records'));const tbl=el('table');const thead=el('thead'),tr=el('tr');['Entity','Function','Evidence',layered?'Cluster':'Simulated gate'].forEach(x=>tr.append(el('th','',x)));thead.append(tr);tbl.append(thead);const tb=el('tbody');
+ if(ancestry){
+   for(const e of world.edges.filter(e=>[e.a,e.b].some(id=>byId[id].kind==='Repository'))){
+     const r=el('tr')
+     for(const id of [e.a,e.b]){
+       const cell=el('td');cell.append(choose(byId[id]));r.append(cell)
+     }
+     r.append(el('td','',e.description||e.flow),el('td','',byId[e.b].version||'—'));tb.append(r)
+   }
+   thead.querySelectorAll('th').forEach((h,i)=>h.textContent=['Source','Destination','Relation','Version'][i])
+   tbl.append(tb);list.append(tbl);return
+ }
+ for(const n of inventory){const row=el('tr'),first=el('td'),b=button('',()=>selectNode(n.id),'');if(n.logo)b.append(pic(n));b.append(el('b','',n.name));first.append(b);row.append(first,el('td','',n.sub),el('td','',n.record),el('td','state-cell',layered?(byId[graph.owner.get(n.id)]?.name||'—'):n.kind==='Product'?(model.levels[n.id]?'L'+(model.levels[n.id]-1)+' '+stages[model.levels[n.id]]:stages[0]):'—'));tb.append(row)}tbl.append(tb);list.append(tbl)}
 function agentIcon(){const s=el('div','agent-icon');s.append(el('i'));return s}
 function renderAgents(){const list=$('agent-list');list.replaceChildren();const sessions=activeSessions();
  for(const s of sessions){const b=button('',()=>openChat(s.id),'agent-row');let t=el('div','agent-text');t.append(el('b','',sessionName(s)),el('small','',s.title));b.append(agentIcon(),t,el('i','agent-state '+s.status));b.title=s.title+' · '+s.status;list.append(b)}if(!sessions.length)list.append(el('div','empty','No active sessions. Assign a task.'));syncAvatars()}
@@ -289,7 +350,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(activeChat){acti
 const undoKey='undo:'+location.pathname+location.hash+world.name
 const badge=document.querySelector('.snapshot'),caption=document.querySelector('.map-caption')
 badge.textContent=world.mode==='Live'?'Connecting':world.mode
-caption.textContent='V0.3.1   /   '+nodes.length+' objects   ·   '+edges.length+' connections'
+caption.textContent='V0.3.2   /   '+nodes.length+' objects   ·   '+edges.length+' connections'
 document.querySelector('.world-name b').textContent=world.name
 document.querySelector('.world-name img').hidden=world.name!=='Omega World'
 document.title='VibeCraft · '+world.name
@@ -301,17 +362,23 @@ function group(title,items,open=false){
  d.open=open;d.append(s,...items);$('tree').append(d)
 }
 const choose=n=>button(n.name,()=>selectNode(n.id),'entry')
-group('Products',nodes.filter(n=>n.kind==='Product').map(choose),innerHeight>=840)
+if(layered){
+ document.body.classList.add('layered')
+ const ancestry=button('Ancestry',()=>{closeDetail();setView('list');renderList(true);document.body.classList.remove('browse')},'entry')
+ $('tree').append(ancestry)
+ group('Clusters', [...graph.groups].map(id=>button(byId[id].name,()=>navigate(id),'entry')))
+}
+group('Products',inventory.filter(n=>n.kind==='Product').map(choose),innerHeight>=840)
 if(matrix.length)group('Omega · 3 × 3',[$('matrix')])
 group('Tasks',(world.tasks||[]).map(t=>button(t.title,()=>selectNode(t.target),'entry')))
 group('Agents & sessions',[...(world.agents||[]).map(a=>el('p','',a.name)),$('agent-list')],simulated)
 for(const [title,kinds] of [['Devices',['Device','Room','Enclosure']],['Resources',['Resource','Model']],['Services',['Service']]]){
- const entries=nodes.filter(n=>kinds.includes(n.kind)).map(choose)
+ const entries=inventory.filter(n=>kinds.includes(n.kind)).map(choose)
  if(entries.length)group(title,entries)
 }
-const otherNodes=nodes.filter(n=>!['Product','Repository','Device','Room','Enclosure','Resource','Model','Service'].includes(n.kind))
+const otherNodes=inventory.filter(n=>!['Product','Repository','Device','Room','Enclosure','Resource','Model','Service'].includes(n.kind))
 if(otherNodes.length)group('Infrastructure',otherNodes.map(choose))
-group('Code & drivers',[...nodes.filter(n=>n.kind==='Repository').map(choose),
+group('Code & drivers',[...inventory.filter(n=>n.kind==='Repository').map(choose),
  ...(world.dependencies||[]).map(d=>button(byId[d.a].name+' → '+byId[d.b].name,()=>selectNode(d.a),'entry')),
  ...(world.drivers||[]).map(d=>el('p','',[d.name,d.instructions,...d.tools||[],...d.interfaces||[]].join(' · ')))])
 group('Event log',[button('Show events',()=>menu('Events',...model.logs.map(l=>el('p','',l.time+' '+l.text))))])
@@ -328,7 +395,7 @@ function menu(title,...items){
 $('search').onclick=()=>{
  const input=el('input'),results=el('div')
  input.placeholder='Name, ID or type'
- input.oninput=()=>results.replaceChildren(...nodes.filter(n=>[n.name,n.id,n.kind,n.sub].join(' ').toLowerCase().includes(input.value.toLowerCase())).map(n=>button(n.name+' · '+n.kind,()=>{dialog.close();selectNode(n.id)},'entry')))
+ input.oninput=()=>results.replaceChildren(...[...graph.records.values()].filter(n=>[n.name,n.id,n.kind,n.sub].join(' ').toLowerCase().includes(input.value.toLowerCase())).map(n=>button(n.name+' · '+n.kind,()=>{dialog.close();selectNode(n.id)},'entry')))
  input.onkeydown=e=>{if(e.key==='Enter')results.firstChild?.click()}
  menu('Find an object',input,results);input.oninput();input.focus()
 }
@@ -339,6 +406,7 @@ function exportWorld(){
  link.download='world.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
 function restore(v){
+ if(layered)navigate(v.scope||'root')
  setView('world');camera.position.fromArray(v.eye);controls.target.fromArray(v.target);camera.zoom=v.zoom
  camera.updateProjectionMatrix();controls.update();dialog.close()
 }
@@ -351,7 +419,7 @@ $('settings').onclick=()=>{
  button('Undo placement',()=>{const w=sessionStorage.getItem(undoKey);if(w)load(JSON.parse(w));else error.textContent='No placement history'}),
  button('Save view',()=>{
  const views=world.views??=[]
- views.push({id:'view-'+Date.now(),eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom})
+ views.push({scope,id:'view-'+Date.now(),eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom})
  sessionStorage.setItem(location.pathname+(location.hash==='#demo'?'demo':'world'),JSON.stringify(world))
  dialog.close();toast('View saved in this tab')
  }),...(world.views||[]).map((v,i)=>button('Restore view '+(i+1),()=>restore(v))),
@@ -370,9 +438,13 @@ if(location.hash==='#demo'){
  tour.append(note,button('Next',advance));document.querySelector('.stage').append(tour)
  if(steps.every(([id])=>byId[id]))setTimeout(advance,600)
 }
+const crumbs=el('div','crumbs')
+const zoomMode=button('Auto',()=>{auto=!auto;zoomMode.textContent=auto?'Auto':'Manual'},'zoom-mode')
+let auto=true, sceneMaterials=0,throttle=0
+if(layered)document.querySelector('.stage').append(crumbs)
 renderMatrix();renderAgents();renderList();initWorld();setTheme(model.theme,false);setView(worldReady?'world':'list')
 controls?.addEventListener('start',()=>destination=null)
-if(world.mode==='Live'&&location.pathname.startsWith('/rnd/'))monitor(nodes,(label,metrics)=>{
+if(world.mode==='Live'&&location.pathname.startsWith('/rnd/'))monitor(inventory,(label,metrics)=>{
  badge.textContent=label;live=metrics
  if(label.startsWith('Sign in')){
    sessionStorage.removeItem(location.pathname+'world')
@@ -383,3 +455,87 @@ if(world.mode==='Live'&&location.pathname.startsWith('/rnd/'))monitor(nodes,(lab
  if(selected&&!detail.contains(document.activeElement))renderDetail()
 })
 else if(world.mode==='Live')badge.textContent='Offline'
+
+function connections(bundle){
+ const ids=new Set(bundle.links)
+ const rows=world.edges.filter(e=>ids.has(e.id)).map(e=>{
+   const line=el('div','link-row')
+   line.append(choose(byId[e.a]),el('span','',e.direction==='both'?'↔':e.direction==='reverse'?'←':'→'),choose(byId[e.b]),
+     el('small','',[e.flow,e.description,...e.evidence||[]].filter(Boolean).join(' · ')))
+   line.onclick=()=>dialog.close()
+   return line
+ })
+ menu(rows.length+' connections',...rows)
+}
+function sceneHeight(aspect){
+ const w=2*Math.max(3,...nodes.map(n=>Math.abs(n.u)))+5.2
+ const h=2*Math.max(3,...nodes.map(n=>Math.abs(n.v)))+6
+ return Math.max(view==='top'?h*1.2:h*.71+4,w/aspect,12)
+}
+function buildScene(){
+ sceneMaterials=themeMats.length
+ for(const n of nodes)positions[n.id]=vec(n.u,n.v,n.y||0)
+ nodes.forEach(buildNode)
+ edges.forEach(buildEdge)
+ if(!layered)return
+ crumbs.replaceChildren(button('Ecosystem',()=>navigate('root'),'crumb'))
+ if(scope!=='root'){
+   for(const id of graph.path(scope))crumbs.append(el('span','','›'),button(byId[id].name,()=>navigate(id),'crumb'))
+   crumbs.prepend(button('↑',()=>navigate(graph.owner.get(scope)||'root'),'crumb'))
+ }
+ crumbs.append(zoomMode)
+ const linkCount=edges.reduce((sum,e)=>sum+e.links.length,0)
+ caption.textContent=nodes.length+' landmarks  ·  '+edges.length+' routes  ·  '+linkCount+' links  /  '+inventory.length+' records'
+ document.body.dataset.scope=scope
+}
+function navigate(next,reveal=null){
+ if(!layered||!worldReady)return
+ closeDetail()
+ document.body.classList.remove('browse')
+ if(view==='list')setView('world')
+ const retained=new Set(Object.values(chrome))
+ const garbage=new Set()
+ for(const g of [...Object.values(buildings),...edgeItems.map(e=>e.g)]){
+   scene.remove(g)
+   g.traverse(o=>{
+     if(!o.isMesh)return
+     if(![...sharedGeometry.values()].includes(o.geometry))garbage.add(o.geometry)
+     for(const m of [o.material,o.userData.original,o.userData.faint]){
+       if(m&&!retained.has(m)){garbage.add(m);if(m.map)garbage.add(m.map)}
+     }
+   })
+ }
+ for(const obj of garbage)obj.dispose()
+ themeMats.length=sceneMaterials
+ materials.length=sceneMaterials
+ for(const dict of [labels,buildings,positions])for(const k of Object.keys(dict))delete dict[k]
+ $('labels').replaceChildren()
+ edgeItems.length=0
+ scope=next
+ ;({nodes,edges}=graph.project(scope,portrait,reveal))
+ buildScene()
+ setTheme(model.theme,false)
+ renderer.shadowMap.needsUpdate=true
+ updateHighlight()
+ setView(view)
+ throttle=performance.now()+450
+}
+if(layered&&worldReady){
+ const saved=sessionStorage.getItem(undoKey+'-scope')
+ if(graph.groups.has(saved))navigate(saved)
+ sessionStorage.removeItem(undoKey+'-scope')
+ const semantic=()=>{
+   if(!auto||performance.now()<throttle||view==='list'||destination)return
+   if(camera.zoom<.73&&scope!=='root'){navigate(graph.owner.get(scope)||'root');return}
+   if(camera.zoom<1.95)return
+   const nearest=nodes.map(n=>[n.id,positions[n.id].distanceTo(controls.target)]).sort((a,b)=>a[1]-b[1])[0]
+   const id=selected||nearest?.[0]
+   if(graph.groups.has(id))navigate(id)
+   else if(id&&!selected)selectNode(id)
+ }
+ controls.addEventListener('end',semantic)
+ for(const id of ['zoom-in','zoom-out'])$(id).addEventListener('click',semantic)
+ addEventListener('resize',()=>{
+   if(portrait!==(innerWidth<700)){portrait=!portrait;navigate(scope)}
+ })
+}
