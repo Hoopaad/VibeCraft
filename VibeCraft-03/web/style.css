@@ -72,3 +72,12 @@ dialog input,.position input{padding:8px;border:1px solid var(--line);background
  .crumbs{left:6px;max-width:calc(100% - 12px)}
  .crumb,.zoom-mode{font-size:11px;padding:6px}
 }
+.agent-bubble[hidden]{display:none}
+.layered .world-label{border:1px solid #8293b236}
+.layered .cluster-label strong{border-left:1px solid #7c8dad66;padding-left:4px}
+.layered .stage{isolation:isolate}
+@media(max-width:700px){
+ .layered .map-caption{display:flex;left:8px;top:53px;bottom:auto;right:auto;background:transparent;font-size:10px}
+ .layered .world-label b{max-width:66px}
+ .layered.registry .map-caption{display:none}
+}

@@ -111,7 +111,29 @@ function buildNode(n){
  for(const [x,z] of [[-1.52,-1.30],[1.52,-1.30],[-1.52,1.30],[1.52,1.30]]){const l=box(g,.21,.09,.21,a,x,.55,z,.04);l.castShadow=false}}
  let h=core?2.52:1.85;
  const body=material(col,col,{metalness:.24,roughness:.46})
- if(n.shape==='gpu'){
+ if(n.shape==='runtime'){
+   cylinder(g,1.18,.28,chrome.side,0,.7,0)
+   cylinder(g,1.01,1.32,body,0,1.48,0)
+   for(const y of [1.06,1.52,1.98])cylinder(g,1.04,.055,a,0,y,0)
+   cylinder(g,1.14,.22,chrome.top,0,2.24,0)
+   cylinder(g,.8,.12,chrome.dark,0,2.41,0)
+   glowRing(g,.62,2.49,col)
+   cylinder(g,.35,.15,a,0,2.5,0)
+ }else if(n.shape==='chassis'){
+   for(let i=0;i<4;i++){
+     box(g,2.58,.39,2.12,body,0,.81+i*.47,0,.12)
+     box(g,2.24,.22,.04,chrome.dark,0,.81+i*.47,1.07,.02)
+     box(g,.49,.06,.05,a,.68,.81+i*.47,1.095,.02)
+   }
+   box(g,2.4,.09,1.98,chrome.top,0,2.49,0)
+ }else if(n.shape==='gateway'){
+   for(const sign of [-1,1]){
+     box(g,.62,1.62,1.84,body,sign*.92,1.36,0,.16)
+     box(g,.1,1.25,1.42,a,sign*.6,1.3,0,.05)
+   }
+   box(g,2.52,.58,1.95,body,0,2.13,0,.18)
+   box(g,1.94,.09,1.52,chrome.top,0,2.46,0)
+ }else if(n.shape==='gpu'){
    for(let i=-1;i<=1;i++){box(g,.79,1.95,2.05,chrome.dark,i*.93,1.51,0,.08);box(g,.72,.12,1.90,chrome.top,i*.93,2.56,0,.06);for(let j=0;j<5;j++){box(g,.53,.055,.035,chrome.side,i*.93,1.05+j*.26,1.04,.012);box(g,.06,.065,.041,a,i*.93+.24,1.05+j*.26,1.06,.01)}}
  }else if(n.shape==='storage'){
    for(let i=-1;i<=1;i++){cylinder(g,.57,1.65,body,i*.87,1.38,0);cylinder(g,.62,.11,chrome.top,i*.87,2.25,0);for(let j=0;j<3;j++)cylinder(g,.595,.055,chrome.side,i*.87,.90+j*.44,0)}
@@ -182,9 +204,12 @@ function syncAvatars(){
      for(const x of [-.10,.10])box(g,.055,.11,.035,r,x,.93,.30,.025);box(g,.13,.25,.15,chrome.robot,-.28,.47,0,.05);box(g,.13,.25,.15,chrome.robot,.28,.47,0,.05);
      for(const x of [-.12,.12])box(g,.15,.13,.21,chrome.robot,x,.18,.02,.04);
      const bubble=button('',()=>openChat(s.id),'agent-bubble');bubble.dataset.session=s.id;bubble.append(el('i','agent-state'),el('span','',sessionName(s)));$('agent-bubbles').append(bubble);
-     a=avatars[s.id]={group:g,bubble,dest:new THREE.Vector3()};g.position.copy(positions[s.target]||positions.core);
+     a=avatars[s.id]={group:g,bubble,dest:new THREE.Vector3()};g.position.copy(positions[s.target]||positions.core||new THREE.Vector3());
    }
-   const n=byId[s.target]
+   const n=nodes.find(n=>n.id===s.target)||[...graph.path(s.target)].reverse().map(id=>nodes.find(n=>n.id===id)).find(Boolean)
+   a.group.visible=!!n
+   a.bubble.hidden=!n
+   if(!n)continue
    a.dest=vec(n.u+1.65+idx*.9,n.v+1.4)
    if(isNew)a.group.position.copy(positions[s.origin]||positions.hoopaad||positions[n.id])
    a.bubble.querySelector('i').className='agent-state '+s.status
@@ -196,7 +221,7 @@ function resize(){if(!renderer)return;let w=wrap.clientWidth,h=wrap.clientHeight
 function fit(){destination=null;if(!camera)return;controls.target.set(0,.55,0);camera.position.set(30,29,30);camera.zoom=layered?1:nodes.length>50?.83:wrap.clientWidth>650?1.10:1;camera.updateProjectionMatrix();controls.update()}
 function focusSelected(){if(camera&&selected&&positions[selected])destination=positions[selected].clone().add(new THREE.Vector3(0,1,0))}
 function rotate(angle){if(!camera)return;const diff=camera.position.clone().sub(controls.target);diff.applyAxisAngle(new THREE.Vector3(0,1,0),angle);camera.position.copy(controls.target).add(diff);controls.update()}
-function zoom(f){if(!camera)return;camera.zoom=THREE.MathUtils.clamp(camera.zoom*f,.45,controls.maxZoom);camera.updateProjectionMatrix()}
+function zoom(f){if(!camera)return;destination=null;camera.zoom=THREE.MathUtils.clamp(camera.zoom*f,.45,controls.maxZoom);camera.updateProjectionMatrix()}
 function project(p,element){const q=p.clone().project(camera);const w=frameWidth,h=frameHeight;element.style.left=(q.x*.5+.5)*w+'px';element.style.top=(-q.y*.5+.5)*h+'px';element.style.visibility=q.z<-1||q.z>1||Math.abs(q.x)>1.12||Math.abs(q.y)>1.15?'hidden':'visible'}
 let frameWidth,frameHeight
 function animate(){frameWidth=wrap.clientWidth;frameHeight=wrap.clientHeight;if(view==='list'||document.hidden)return;clock.update();const t=clock.getElapsed();if(destination){
@@ -254,7 +279,11 @@ function selectNode(id){
  }
  document.body.classList.remove('browse');selected=id;if(view!=='list')focusSelected();activePanel='Services';updateHighlight();renderDetail();if(view==='list')renderList()}
 function renderDetail(){const n=nodes.find(x=>x.id===selected)||byId[selected];if(!n)return;detail.replaceChildren();detail.classList.remove('hidden');overlayHeader(detail,n.name,n.sub,n,closeDetail);
- if(n.count)detail.append(button('Enter cluster · '+n.count,()=>navigate(n.id)))
+ if(n.count){
+   detail.append(button('Enter cluster · '+n.count,()=>navigate(n.id)))
+   const hidden=graph.leaves(n.id).filter(id=>world.inventoryOnly?.includes(id)).length
+   detail.append(el('p','',n.count+' total records'+(hidden?' · '+hidden+' inventory only':'')))
+ }
  detail.append(el('p','',n.description||n.sub||n.kind))
  const fields={Type:n.kind,...n.inspector,PID:n.pid,Ports:n.ports,Path:n.path,Runtime:n.state,Configuration:n.settings,Inventory:world.telemetry?.timestamp,Version:n.version,Status:n.maturity||'Unverified',Record:n.record,Evidence:n.evidence,
  Parent:n.parent,Repository:n.repository,Upstream:n.upstream,Fork:n.forkOf,License:n.license,Checkout:n.localPath,
@@ -470,7 +499,7 @@ function connections(bundle){
 function sceneHeight(aspect){
  const w=2*Math.max(3,...nodes.map(n=>Math.abs(n.u)))+5.2
  const h=2*Math.max(3,...nodes.map(n=>Math.abs(n.v)))+6
- return Math.max(view==='top'?h*1.2:h*.71+4,w/aspect,12)
+ return Math.max(view==='top'?h*1.2:h*.76+4.7,w/aspect,12)
 }
 function buildScene(){
  sceneMaterials=themeMats.length
@@ -487,6 +516,8 @@ function buildScene(){
  const linkCount=edges.reduce((sum,e)=>sum+e.links.length,0)
  caption.textContent=nodes.length+' landmarks  ·  '+edges.length+' routes  ·  '+linkCount+' links  /  '+inventory.length+' records'
  document.body.dataset.scope=scope
+ document.body.dataset.level=String(scope==='root'?0:Math.min(3,graph.path(scope).length))
+ if(scope!=='root')crumbs.scrollLeft=crumbs.scrollWidth
 }
 function navigate(next,reveal=null){
  if(!layered||!worldReady)return
@@ -514,6 +545,7 @@ function navigate(next,reveal=null){
  scope=next
  ;({nodes,edges}=graph.project(scope,portrait,reveal))
  buildScene()
+ syncAvatars()
  setTheme(model.theme,false)
  renderer.shadowMap.needsUpdate=true
  updateHighlight()
@@ -525,7 +557,7 @@ if(layered&&worldReady){
  if(graph.groups.has(saved))navigate(saved)
  sessionStorage.removeItem(undoKey+'-scope')
  const semantic=()=>{
-   if(!auto||performance.now()<throttle||view==='list'||destination)return
+   if(!auto||performance.now()<throttle||view==='list')return
    if(camera.zoom<.73&&scope!=='root'){navigate(graph.owner.get(scope)||'root');return}
    if(camera.zoom<1.95)return
    const nearest=nodes.map(n=>[n.id,positions[n.id].distanceTo(controls.target)]).sort((a,b)=>a[1]-b[1])[0]

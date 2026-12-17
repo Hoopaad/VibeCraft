@@ -21,7 +21,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',18304),Verifier) as verifier:
         time.sleep(.6)
         assert proc.poll() is None
         for path,cookie,status in [('/world.json','',401),('/','',401),('/','test=fixture',200),('/world.json','test=fixture',200),('/../collect.py','test=fixture',404)]:
-            c=http.client.HTTPConnection('127.0.0.1',18317,timeout=5)
+            c=http.client.HTTPConnection('127.0.0.1',18318,timeout=5)
             c.request('GET',path,headers={'Cookie':cookie})
             r=c.getresponse()
             assert r.status==status
