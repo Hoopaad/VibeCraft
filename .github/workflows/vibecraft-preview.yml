@@ -8,6 +8,9 @@ permissions:
   contents: read
   pages: write
   id-token: write
+concurrency:
+  group: vibecraft-pages
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -16,8 +19,31 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Build preview
+        working-directory: preview
+        run: |
+          npm ci
+          npm run build
+      - name: Test 3D and session interactions
+        working-directory: preview
+        run: |
+          npx playwright install --with-deps chromium
+          npm run smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vibecraft-screenshots
+          path: |
+            preview/night.png
+            preview/day.png
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: preview
+          path: preview/dist
       - uses: actions/deploy-pages@v4
         id: deployment

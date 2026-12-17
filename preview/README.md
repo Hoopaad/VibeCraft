@@ -1,5 +1,8 @@
-# VibeCraft world builder — experimental preview
-MIT, inherited from Hoopaad. Synthetic demonstration only; no server credentials or private topology.
-AI-first maturity: discovery, license/ancestry, proof of work, operation, maintainability, agent acceptance.
-A real release requires pinned sources, compatibility tests, rollback, versioned AI driver and independently verified agent tasks.
-Feedback: open an issue with reproduction steps, expected behavior, actual behavior and version. Never include secrets.
+# VibeCraft · Omega World 0.2
+Hoopaad interactive MIT R&D preview. The map follows the selected day/night industrial simulation design, with actual procedural Three.js geometry and an orthographic camera.
+
+- `npm ci` then `npm run dev` to develop locally. `npm run build` produces the Pages artifact in `dist/`. Run `npx playwright install chromium` and `npm run smoke` for UI smoke tests.
+- Drag to pan, right-drag to rotate, wheel/pinch to zoom. Select a building or the matrix to highlight connections and inspect its evidence/gates. Top and List use the same registry. The command bar and session panels create, move, message, wait, block and archive local simulated Hoopaad sessions. Multiple sessions share the same agent identity; browser-local history persists.
+- Product definitions and brand colors follow Omega Shell V0.4. Nine product icons including core are from OmegaShell/omega-shell operations/assets; Hoopaad mark is the approved SVG. Mu is a reconstructed geometric placeholder based on the V0.4 branding, not the original SVG. Infrastructure uses descriptive abbreviations.
+- Architecture and public hardware inventory are based on a previously recorded 17 December 2026 R&D snapshot, not a live connection. Relations marked recorded refer to that snapshot; target contracts and demonstration relationships are not deployment evidence. No credentials, private URLs, service configs, live conversation, real task execution, telemetry or production maturity claims. Animated lights are illustrations, not bandwidth.
+- Gate levels are simulation only. Archived sessions retain local history. No changes to the operational R&D instance. Future authenticated integration should consume a sanitized shared registry, status and session event APIs, permissions, independent AI-driver tests and upgrade/rollback evidence.
