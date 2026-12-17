@@ -2,16 +2,16 @@
   "name": "vibecraft-preview",
   "version": "0.2.0",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 127.0.0.1",
     "build": "vite build --base ./",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 127.0.0.1",
     "smoke": "node tests/smoke.mjs"
   },
   "license": "MIT",
   "type": "module",
   "dependencies": {
     "three": "0.184.0",
-    "vite": "7.2.2"
+    "vite": "7.3.8"
   },
   "private": true,
   "devDependencies": {
