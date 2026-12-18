@@ -12,3 +12,9 @@ __pycache__/
 svg-part-*
 *.pem
 *.key
+
+**/node_modules/
+**/dist/
+**/night.png
+**/day.png
+/public-site/

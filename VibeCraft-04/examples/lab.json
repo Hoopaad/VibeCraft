@@ -1,0 +1,10 @@
+{
+ "mode":"Snapshot","name":"Workshop",
+ "nodes":[
+  {"id":"lab","kind":"Device","name":"Lab","color":"#4284ad","u":0,"v":0,"dimensions":[14,0.1,9]},
+  {"id":"api","parent":"lab","kind":"Service","name":"Query","shape":"inference","u":-3,"v":0,"color":"#277cab","drivers":["reader"]},
+  {"id":"db","parent":"lab","kind":"Resource","name":"Archive","shape":"storage","u":3,"v":0,"color":"#9151ce"}
+ ],
+ "edges":[{"id":"query","a":"api","b":"db","direction":"both","flow":"data","route":[[-3,2],[3,2]],"description":"Design only"}],
+ "drivers":[{"id":"reader","name":"Local reader","interfaces":["GET /items"],"instructions":"Use fixture data only."}]
+}

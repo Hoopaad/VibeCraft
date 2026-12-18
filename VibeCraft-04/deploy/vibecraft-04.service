@@ -1,0 +1,10 @@
+[Unit]
+Description=VibeCraft 04 authenticated preview
+After=omega-rnd-view.service
+[Service]
+ExecStart=/usr/bin/python3 %h/vc04-stage/stage.py %h/vc04-stage/web
+Restart=on-failure
+NoNewPrivileges=true
+UMask=0077
+[Install]
+WantedBy=default.target

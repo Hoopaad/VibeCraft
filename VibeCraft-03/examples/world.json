@@ -1,0 +1,408 @@
+{
+  "name": "VibeCraft · Source architecture",
+  "mode": "Snapshot",
+  "nodes": [
+    {
+      "id": "core",
+      "name": "VibeCraft",
+      "sub": "Visual architecture platform",
+      "symbol": "VC",
+      "color": "#A020FF",
+      "u": 0,
+      "v": 0,
+      "kind": "Product",
+      "shape": "core",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "The open-source project and common visual architecture.",
+      "logo": "./assets/vibecraft.svg"
+    },
+    {
+      "id": "pi",
+      "name": "V01",
+      "sub": "SVG architecture viewer",
+      "symbol": "01",
+      "color": "#527eb6",
+      "u": -9,
+      "v": -2.7,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Python backend and interactive SVG frontend in VibeCraft-01."
+    },
+    {
+      "id": "xi",
+      "name": "V02",
+      "sub": "3D world renderer",
+      "symbol": "02",
+      "color": "#006D77",
+      "u": -4.5,
+      "v": -4.7,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "First Three.js renderer in VibeCraft-02."
+    },
+    {
+      "id": "psi",
+      "name": "V03",
+      "sub": "World data and hierarchy",
+      "symbol": "03",
+      "color": "#BF861B",
+      "u": 4.8,
+      "v": -4.6,
+      "kind": "Component",
+      "shape": "analytics",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "JSON contract, inventory and cluster navigation in VibeCraft-03."
+    },
+    {
+      "id": "tau",
+      "name": "V04",
+      "sub": "Maturity and inspector",
+      "symbol": "04",
+      "color": "#7C55BE",
+      "u": 9.6,
+      "v": -2.8,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Maturity, hierarchy and inspector improvements in VibeCraft-04."
+    },
+    {
+      "id": "theta",
+      "name": "V05",
+      "sub": "World editor",
+      "symbol": "05",
+      "color": "#F7931A",
+      "u": 7.1,
+      "v": 7.2,
+      "kind": "Component",
+      "shape": "vault",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Editable worlds, catalog and layout API in VibeCraft-05."
+    },
+    {
+      "id": "phi",
+      "name": "Schema",
+      "sub": "World contract",
+      "symbol": "JS",
+      "color": "#008A65",
+      "u": -7.5,
+      "v": 7.2,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "world.schema.json and contract.js validate data and references."
+    },
+    {
+      "id": "iota",
+      "name": "UI",
+      "sub": "Interaction layer",
+      "symbol": "UI",
+      "color": "#5B3FD9",
+      "u": -10,
+      "v": 2.4,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "World, Top, List, inspector and camera controls."
+    },
+    {
+      "id": "mu",
+      "name": "Data sources",
+      "sub": "JSON and inventory",
+      "symbol": "DS",
+      "color": "#6FA8DC",
+      "u": 10,
+      "v": 2.5,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Imports user-authorized JSON; the public reference is not live."
+    },
+    {
+      "id": "delta",
+      "name": "Layout",
+      "sub": "Hierarchy and edges",
+      "symbol": "LY",
+      "color": "#7A0E56",
+      "u": -0.2,
+      "v": 7.6,
+      "kind": "Component",
+      "shape": "storage",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Clusters, placement and cable relationships."
+    },
+    {
+      "id": "gpu",
+      "name": "Three.js",
+      "sub": "Rendering library",
+      "symbol": "3D",
+      "color": "#8CB838",
+      "u": -8.1,
+      "v": -9.2,
+      "kind": "Library",
+      "shape": "gpu",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Bundled renderer used by 3D versions."
+    },
+    {
+      "id": "ollama",
+      "name": "Tests",
+      "sub": "Validation and smoke",
+      "symbol": "QA",
+      "color": "#A991EF",
+      "u": -2.6,
+      "v": -10.1,
+      "kind": "Component",
+      "shape": "rack",
+      "flow": "data",
+      "record": "Source architecture",
+      "description": "Contract and browser test suites in the source repository."
+    },
+    {
+      "id": "hermes",
+      "name": "GitHub Pages",
+      "sub": "Static build",
+      "symbol": "GH",
+      "color": "#B15CE9",
+      "u": 3.1,
+      "v": -10.1,
+      "kind": "Service",
+      "shape": "rack",
+      "flow": "sync",
+      "record": "Source architecture",
+      "description": "Public static demonstrations built from source."
+    },
+    {
+      "id": "hoopaad",
+      "name": "Hoopaad",
+      "sub": "Source repository owner",
+      "symbol": "H",
+      "color": "#9465E8",
+      "u": 8.8,
+      "v": -9.2,
+      "kind": "Repository",
+      "shape": "ops",
+      "flow": "external",
+      "record": "Source architecture",
+      "description": "Hoopaad/VibeCraft is the project source repository."
+    }
+  ],
+  "edges": [
+    {
+      "id": "link-0",
+      "a": "core",
+      "b": "pi",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-1",
+      "a": "core",
+      "b": "xi",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-2",
+      "a": "core",
+      "b": "psi",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-3",
+      "a": "core",
+      "b": "tau",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-4",
+      "a": "core",
+      "b": "theta",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-5",
+      "a": "core",
+      "b": "phi",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-6",
+      "a": "core",
+      "b": "iota",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-7",
+      "a": "core",
+      "b": "mu",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-8",
+      "a": "core",
+      "b": "delta",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Project module",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-9",
+      "a": "xi",
+      "b": "gpu",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Renderer dependency",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-10",
+      "a": "psi",
+      "b": "phi",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "World validation",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-11",
+      "a": "theta",
+      "b": "phi",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Editor validation",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-12",
+      "a": "theta",
+      "b": "delta",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Layout editing",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-13",
+      "a": "hermes",
+      "b": "core",
+      "flow": "sync",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Static distribution",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-14",
+      "a": "ollama",
+      "b": "core",
+      "flow": "data",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Source tests",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    },
+    {
+      "id": "link-15",
+      "a": "hoopaad",
+      "b": "core",
+      "flow": "external",
+      "direction": "forward",
+      "state": "declared",
+      "description": "Repository ownership",
+      "evidence": [
+        "Public source and module documentation"
+      ]
+    }
+  ],
+  "matrix": [
+    "pi",
+    "xi",
+    "psi",
+    "tau",
+    "theta",
+    "phi",
+    "iota",
+    "mu",
+    "delta"
+  ]
+}

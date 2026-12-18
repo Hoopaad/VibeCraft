@@ -1,8 +1,7 @@
-name: VibeCraft preview
+name: VibeCraft public previews
 on:
   push:
     branches: [main]
-    paths: ['preview/**', '.github/workflows/vibecraft-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,27 +22,25 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: preview/package-lock.json
-      - name: Build preview
-        working-directory: preview
+          cache-dependency-path: VibeCraft-02/package-lock.json
+      - name: Build V02
+        working-directory: VibeCraft-02
         run: |
           npm ci
           npm run build
-      - name: Test 3D and session interactions
-        working-directory: preview
+      - name: Validate world and hierarchy
+        run: |
+          node VibeCraft-03/tests/world.mjs
+          node VibeCraft-04/tests/world.mjs
+      - name: Verify V02 browser
+        working-directory: VibeCraft-02
         run: |
           npx playwright install --with-deps chromium
           npm run smoke
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: vibecraft-screenshots
-          path: |
-            preview/night.png
-            preview/day.png
-          if-no-files-found: ignore
+      - name: Build site
+        run: python3 scripts/build-pages.py public-site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: preview/dist
+          path: public-site
       - uses: actions/deploy-pages@v4
         id: deployment
