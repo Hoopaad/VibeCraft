@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {world,load,reset,nodes as inventory,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
+import {world,load,reset,openMode,sourceError,nodes as inventory,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
 import {installEditor} from './editor.js'
+import {omegaHere,omegaStatus,omegaMetrics} from './source.js'
 import {hierarchy} from './hierarchy.js'
 const graph=hierarchy(world)
 const layered=graph.groups.size>0
@@ -217,7 +218,7 @@ function buildNode(n){
  }
 
  }
- const marker=button('',()=>selectNode(n.id),'world-label');marker.dataset.node=n.id;marker.setAttribute('aria-label',n.name+' '+n.sub);
+ const marker=button('',()=>selectNode(n.id),'world-label');marker.dataset.node=n.id;marker.setAttribute('aria-label',n.name+(n.sub?' '+n.sub:''));
  if(n.logo||n.image)marker.append(pic({...n,logo:n.image||n.logo}));else{let s=el('span','infra-icon',n.symbol);s.style.color=n.color;s.style.fontSize='17px';s.style.fontWeight='800';marker.append(s)}
  if(n.count){
    marker.classList.add('cluster-label')
@@ -420,7 +421,7 @@ function renderDetail(){const n=nodes.find(x=>x.id===selected)||byId[selected];i
  const actions=el('div','overlay-actions');const pass=button('Pass simulated gate',()=>{model.levels[n.id]=Math.min(6,level+1);log(n.name+' · simulated '+stages[model.levels[n.id]]);updateProgressBadges();renderDetail();renderList();toast('Simulation updated — no deployment')});pass.disabled=level===6;
  actions.append(pass,button('Test upgrade',()=>{log(n.name+' · simulated compatibility check passed; promotion requires approval');toast('Candidate compatible in simulation; no deployment')},'action secondary'),button('Block incompatible',()=>{log(n.name+' · simulated conflict: stable version retained');toast('Incompatible candidate blocked')},'action secondary'));detail.append(actions)
  }
- const acts=el('div','overlay-actions');acts.append(button('Focus building',()=>{if(view==='list')setView('world');focusSelected()},'action secondary'),button('Assign agent',()=>{createSession(n.id,'Review '+n.name+' '+n.sub)},'action'));if(!simulated)acts.lastChild.remove();detail.append(acts);
+ const acts=el('div','overlay-actions');acts.append(button('Focus building',()=>{if(view==='list')setView('world');focusSelected()},'action secondary'),button('Assign agent',()=>{createSession(n.id,'Review '+n.name+(n.sub?' '+n.sub:''))},'action'));if(!simulated)acts.lastChild.remove();detail.append(acts);
 
 }
 function renderList(ancestry=false){const list=$('list-view');list.replaceChildren(el('h2','',ancestry?'Code ancestry':'Inventory · '+inventory.length+' records'));const tbl=el('table');const thead=el('thead'),tr=el('tr');['Entity','Function','Evidence',layered?'Cluster':'Simulated gate'].forEach(x=>tr.append(el('th','',x)));thead.append(tr);tbl.append(thead);const tb=el('tbody');
@@ -439,7 +440,7 @@ function renderList(ancestry=false){const list=$('list-view');list.replaceChildr
 function agentIcon(){const s=el('div','agent-icon');s.append(el('i'));return s}
 function renderAgents(){const list=$('agent-list');list.replaceChildren();const sessions=activeSessions();
  for(const s of sessions){const b=button('',()=>openChat(s.id),'agent-row');let t=el('div','agent-text');t.append(el('b','',sessionName(s)),el('small','',s.title));b.append(agentIcon(),t,el('i','agent-state '+s.status));b.title=s.title+' · '+s.status;list.append(b)}if(!sessions.length)list.append(el('div','empty','No active sessions. Assign a task.'));syncAvatars()}
-function renderMatrix(){const m=$('matrix');m.replaceChildren();matrix.forEach(id=>{const n=byId[id],b=button('',()=>selectNode(id),'');b.dataset.id=id;b.style.setProperty('--c',n.color);b.title=n.name+' · '+n.sub;b.setAttribute('aria-label',n.name+' '+n.sub);b.append(pic(n),el('span','',n.symbol));m.append(b)})}
+function renderMatrix(){const m=$('matrix');m.replaceChildren();matrix.forEach(id=>{const n=byId[id],b=button('',()=>selectNode(id),'');b.dataset.id=id;b.style.setProperty('--c',n.color);b.title=n.name+' · '+n.sub;b.setAttribute('aria-label',n.name+(n.sub?' '+n.sub:''));b.append(pic(n),el('span','',n.symbol));m.append(b)})}
 function openChat(id){if(!model.sessions.find(x=>x.id===id))return;closeDetail();selectedAgent=id;activeChat=id;renderChat();if(simulated)toast('Select a building to move this simulated agent')}
 function renderChat(){const s=model.sessions.find(x=>x.id===activeChat);if(!s)return;chat.replaceChildren();chat.classList.remove('hidden');overlayHeader(chat,sessionName(s),world.mode+' · '+s.status,'agent',()=>{selectedAgent=null;activeChat=null;chat.classList.add('hidden')});chat.append(el('b','',s.title));const loc=el('p','','Target: '+byId[s.target].name);chat.append(loc);
  const messages=el('div','messages');for(const m of s.messages)messages.append(el('div','message '+m.role,m.text));chat.append(messages);messages.scrollTop=messages.scrollHeight;
@@ -471,9 +472,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(activeChat!==nul
 const undoKey='undo:'+location.pathname+location.hash+world.name
 const badge=document.querySelector('.snapshot'),caption=document.querySelector('.map-caption')
 badge.textContent=world.mode==='Live'?'Connecting':world.mode
-caption.textContent='V0.5.0   /   '+nodes.length+' objects   ·   '+edges.length+' connections'
+caption.textContent='V0.5.1   /   '+nodes.length+' objects   ·   '+edges.length+' connections'
 document.querySelector('.world-name b').textContent=world.name
-document.querySelector('.world-name img').hidden=false
+
 document.title='VibeCraft · '+world.name
 $('command').hidden=!simulated
 $('theme').onclick=()=>setTheme(model.theme==='night'?'day':'night')
@@ -532,6 +533,7 @@ function restore(v){
  camera.updateProjectionMatrix();controls.update();dialog.close()
 }
 const editorTools=installEditor({menu,selected:()=>selected,toast});
+if(sourceError)setTimeout(()=>{toast(sourceError);editorTools.source()},300);
 $('settings').onclick=()=>{
  const file=el('input'),error=el('p')
  file.type='file';file.accept='.json'
@@ -542,16 +544,16 @@ $('settings').onclick=()=>{
  button('Save view',()=>{
  const views=world.views??=[]
  views.push({scope,id:'view-'+Date.now(),eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom})
- sessionStorage.setItem(location.pathname+(location.hash==='#demo'?'demo':'world'),JSON.stringify(world))
+ sessionStorage.setItem('vc051:'+location.pathname+':'+(location.hash.slice(1)||'demo'),JSON.stringify(world))
  dialog.close();toast('View saved in this tab')
  }),...(world.views||[]).map((v,i)=>button('Restore view '+(i+1),()=>restore(v))),
  el('p','','Desktop: drag to orbit · right drag / shift drag to pan · wheel to zoom. Touch: drag to pan · two fingers to orbit/zoom. Green = AI/LLM demonstration; purple = explicit MCP session or M5 in the labeled maturity scale; blue = external access. Flow animation is not measured traffic.'))
 }
 function changeMode(hash){deselectAll();location.hash=hash;location.reload()}
 window.addEventListener('hashchange',()=>location.reload())
-$('demo').onclick=()=>changeMode(location.hash==='#demo'?'':'demo')
-if(location.hash==='#demo'){
- $('demo').textContent='Exit demo'
+$('demo').onclick=()=>openMode('demo')
+if(simulated){
+ $('demo').textContent='Reload demo'
  const steps=[['hermes','Inspect the agent station'],['inference','Follow inference requests'],['compute','Inspect compute'],['store','Inspect storage']].filter(([id])=>byId[id])
  let step=0
  const tour=el('div','tour'),note=el('span')
@@ -567,6 +569,7 @@ let auto=true, sceneMaterials=0,throttle=0
 if(layered)document.querySelector('.stage').append(crumbs)
 renderMatrix();renderAgents();renderList();initWorld();setTheme(model.theme,false);setView(worldReady?'world':'list')
 controls?.addEventListener('start',()=>destination=null)
+if(world.sourceKind==='omega'&&omegaHere){const poll=async()=>{try{const d=await omegaStatus();live=omegaMetrics(d,inventory);badge.textContent='Live · '+new Date(d.collected_at).toLocaleTimeString();if(selected&&!detail.contains(document.activeElement))renderDetail()}catch{badge.textContent='Disconnected · sign in';}};poll();setInterval(poll,15000);}
 function connections(bundle){
  const ids=new Set(bundle.links)
  const rows=world.edges.filter(e=>ids.has(e.id)).map(e=>{
@@ -596,7 +599,7 @@ function buildScene(){
  }
  crumbs.append(zoomMode)
  const linkCount=edges.reduce((sum,e)=>sum+e.links.length,0)
- caption.textContent='V0.5.0 · '+nodes.length+' landmarks  ·  '+edges.length+' routes  ·  '+linkCount+' links  /  '+inventory.length+' records'
+ caption.textContent='V0.5.1 · '+nodes.length+' landmarks  ·  '+edges.length+' routes  ·  '+linkCount+' links  /  '+inventory.length+' records'
  document.body.dataset.scope=scope
  document.body.dataset.level=String(scope==='root'?0:Math.min(3,graph.path(scope).length))
  if(scope!=='root')crumbs.scrollLeft=crumbs.scrollWidth
