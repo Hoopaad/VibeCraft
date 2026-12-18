@@ -1,3 +1,7 @@
+# V0.4.0 — independent preview
+
+Semantic building colors, stronger product marks, approved VibeCraft icon, green AI avatars, explicit MCP purple, contextual explorer, circular camera controls, simulation movement, manual progress indicators, and preserved V03 deployment. Browser-checked day/night, demo, mobile, and authenticated staging.
+
 # V0.3.2
 - Add an optional cluster tree, scope layouts and reversible connection aggregation. Preserve flat worlds and the full inventory.
 - Add scene transitions, zoom thresholds, cluster counts, breadcrumbs, deep search, ancestry and inspector-only properties.

@@ -1,0 +1,22 @@
+{
+ "name":"Compute campus","mode":"Snapshot",
+ "nodes":[
+  {"id":"query","kind":"Service","name":"Query","color":"#367fd6","u":-6,"v":0,"inspector":{"Port":8080}},
+  {"id":"index","kind":"Service","name":"Index","color":"#387ab5","u":-6,"v":4},
+  {"id":"old","kind":"Container","name":"Archived index","color":"#778899","u":-2,"v":5},
+  {"id":"store","kind":"Resource","name":"Storage","shape":"storage","color":"#846aca","u":5,"v":0}
+ ],
+ "edges":[
+  {"id":"read","a":"query","b":"store","flow":"data","direction":"forward"},
+  {"id":"write","a":"index","b":"store","flow":"data","direction":"forward"},
+  {"id":"local","a":"query","b":"index","flow":"sync","direction":"both"}
+ ],
+ "clusters":[
+  {"id":"campus","name":"Campus","color":"#387ab5","members":["engine","storage"]},
+  {"id":"engine","name":"Engine","color":"#428fd2","members":["workers"]},
+  {"id":"workers","name":"Workers","color":"#9782ed","members":["query","index","old"]},
+  {"id":"storage","name":"Data","shape":"storage","color":"#8257b2","members":["store"]}
+ ],
+ "overview":["campus","engine","storage"],"inventoryOnly":["old"],
+ "placements":[{"node":"engine","scope":"campus","u":-3,"v":0}]
+}

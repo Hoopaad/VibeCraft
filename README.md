@@ -76,3 +76,8 @@ Private instance branding may also supply favicon_ico_file and apple_touch_file.
 - VibeCraft-01: original operational architecture (root retained for existing deployment compatibility).
 - VibeCraft-02: original 3D preview.
 - VibeCraft-03: native HTML/JS local world.
+
+## V0.4 independent preview
+
+- [VibeCraft-04](VibeCraft-04/) — independent successor to V0.3.2; original version branch and deployment are unchanged.
+- Versions 01, 02 and 03 on this branch contain branding-only updates.
