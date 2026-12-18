@@ -10,7 +10,7 @@ import shutil
 import struct
 
 SIZES = {'apple-touch-icon.png': 180, **{f'icon-{s}.png': s for s in (16,32,192,512)}}
-SOURCE = 'https://github.com/Hoopaad/VibeCraft'
+SOURCE = 'https://github.com/VibeCraft-World/VibeCraft'
 
 
 def icon_set(folder):

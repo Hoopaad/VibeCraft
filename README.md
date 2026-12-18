@@ -6,8 +6,8 @@
 <p align="center"><strong>Software Architecture Gameplay</strong></p>
 <p align="center">Open-source · Interactive · Self-hosted</p>
 <p align="center">
-  <a href="https://hoopaad.github.io/VibeCraft/"><strong>Explore VibeCraft</strong></a> ·
-  <a href="https://hoopaad.github.io/VibeCraft/versions/">All versions</a> ·
+  <a href="https://vibecraft-world.github.io/VibeCraft/"><strong>Explore VibeCraft</strong></a> ·
+  <a href="https://vibecraft-world.github.io/VibeCraft/versions/">All versions</a> ·
   <a href="LICENSE">MIT license</a>
 </p>
 
@@ -17,11 +17,11 @@ VibeCraft is an open-source platform for visualizing, understanding, designing a
 
 Its purpose is to make the relationships between software architecture, repositories, infrastructure, services, data flows and AI agents understandable to both humans and artificial intelligence. Instead of treating architecture diagrams, operational inventory and source code as isolated artifacts, VibeCraft explores how they can be navigated in one interactive environment.
 
-VibeCraft originated at [Hoopaad](https://github.com/Hoopaad) and is evolving as an independent open-source project in collaboration with Hoopaad and the newly established [VibeCraft-World](https://github.com/VibeCraft-World) organization.
+VibeCraft originated at [Hoopaad](https://github.com/Hoopaad) and is now maintained by the independent [VibeCraft](https://github.com/VibeCraft-World) organization in collaboration with Hoopaad.
 
 ## Explore the public architecture
 
-The [public preview](https://hoopaad.github.io/VibeCraft/) opens the architecture of **VibeCraft itself**: its documented components and relationships. Explore the 3D world, inspect its hierarchy, select entities and flows, or try a separate synthetic demo.
+The [public preview](https://vibecraft-world.github.io/VibeCraft/) opens the architecture of **VibeCraft itself**: its documented components and relationships. Explore the 3D world, inspect its hierarchy, select entities and flows, or try a separate synthetic demo.
 
 Public demonstrations are not connected to customer infrastructure. Animated flows and simulated agent sessions do not represent measured traffic or real agent execution.
 
@@ -40,11 +40,11 @@ The versions are experimental generations, not guarantees of production readines
 
 | Generation | Evolution | Source | Preview |
 | --- | --- | --- | --- |
-| 01 | Interactive SVG architecture viewer | [Source](VibeCraft-01/) | [Architecture](https://hoopaad.github.io/VibeCraft/v01/) · [Demo](https://hoopaad.github.io/VibeCraft/v01-demo/) |
-| 02 | Interactive 3D world renderer | [Source](VibeCraft-02/) | [Architecture](https://hoopaad.github.io/VibeCraft/v02/) · [Demo](https://hoopaad.github.io/VibeCraft/v02/#demo) |
-| 03 | Hierarchy and scoped navigation | [Source](VibeCraft-03/) | [Architecture](https://hoopaad.github.io/VibeCraft/v03/) · [Demo](https://hoopaad.github.io/VibeCraft/v03/#demo) |
-| 04 | Inspector and maturity model | [Source](VibeCraft-04/) | [Architecture](https://hoopaad.github.io/VibeCraft/v04/) · [Demo](https://hoopaad.github.io/VibeCraft/v04/#demo) |
-| 05 | World editor and structured layout | [Source](VibeCraft-05/) | [V0.5.2](https://hoopaad.github.io/VibeCraft/v05/) · [Demo](https://hoopaad.github.io/VibeCraft/v05/#demo) |
+| 01 | Interactive SVG architecture viewer | [Source](VibeCraft-01/) | [Architecture](https://vibecraft-world.github.io/VibeCraft/v01/) · [Demo](https://vibecraft-world.github.io/VibeCraft/v01-demo/) |
+| 02 | Interactive 3D world renderer | [Source](VibeCraft-02/) | [Architecture](https://vibecraft-world.github.io/VibeCraft/v02/) · [Demo](https://vibecraft-world.github.io/VibeCraft/v02/#demo) |
+| 03 | Hierarchy and scoped navigation | [Source](VibeCraft-03/) | [Architecture](https://vibecraft-world.github.io/VibeCraft/v03/) · [Demo](https://vibecraft-world.github.io/VibeCraft/v03/#demo) |
+| 04 | Inspector and maturity model | [Source](VibeCraft-04/) | [Architecture](https://vibecraft-world.github.io/VibeCraft/v04/) · [Demo](https://vibecraft-world.github.io/VibeCraft/v04/#demo) |
+| 05 | World editor and structured layout | [Source](VibeCraft-05/) | [V0.5.2](https://vibecraft-world.github.io/VibeCraft/v05/) · [Demo](https://vibecraft-world.github.io/VibeCraft/v05/#demo) |
 
 Original code, release history, branches and tags remain available. See [source lineage](docs/VERSION-LINEAGE.md). The [public architecture JSON](examples/vibecraft-world.json) describes VibeCraft's own source structure and is reusable in the 3D engines.
 

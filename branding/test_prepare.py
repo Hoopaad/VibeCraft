@@ -21,7 +21,7 @@ with TemporaryDirectory() as folder:
         prepare(web,cfg,output)
         html=(output/'index.html').read_text()
         assert '<title>Acme &amp; Co VibeCraft</title>' in html
-        assert 'Powered by' in html and 'https://github.com/Hoopaad/VibeCraft' in html
+        assert 'Powered by' in html and 'https://github.com/VibeCraft-World/VibeCraft' in html
         assert 'Acme &amp; Co VibeCraft' in (output/'signed-out.html').read_text()
         assert (web/'world.json').read_bytes()==(output/'world.json').read_bytes()
         assert (base/'VibeCraft-05/web/icon.svg').read_bytes()==(output/'engine.svg').read_bytes()

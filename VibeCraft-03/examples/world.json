@@ -186,10 +186,10 @@
       "description": "Public static demonstrations built from source."
     },
     {
-      "id": "hoopaad",
-      "name": "Hoopaad",
+      "id": "vibecraft-world",
+      "name": "VibeCraft-World",
       "sub": "Source repository owner",
-      "symbol": "H",
+      "symbol": "VC",
       "color": "#9465E8",
       "u": 8.8,
       "v": -9.2,
@@ -197,7 +197,7 @@
       "shape": "ops",
       "flow": "external",
       "record": "Source architecture",
-      "description": "Hoopaad/VibeCraft is the project source repository."
+      "description": "VibeCraft-World/VibeCraft is the project source repository."
     }
   ],
   "edges": [
@@ -383,7 +383,7 @@
     },
     {
       "id": "link-15",
-      "a": "hoopaad",
+      "a": "vibecraft-world",
       "b": "core",
       "flow": "external",
       "direction": "forward",

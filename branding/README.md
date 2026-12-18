@@ -1,6 +1,6 @@
 # Deployment identity
 
-Keep the operator identity separate from the loaded inventory. A trusted deployment profile controls the header, tab, shortcut name, install manifest, theme and icons for every mode, including imported worlds. Upstream previews keep their own branding. The credit links to Hoopaad/VibeCraft without sending the page URL.
+Keep the operator identity separate from the loaded inventory. A trusted deployment profile controls the header, tab, shortcut name, install manifest, theme and icons for every mode, including imported worlds. Upstream previews keep their own branding. The credit links to VibeCraft-World/VibeCraft without sending the page URL.
 
 Place a private profile.json outside the repository with a sibling icons/ directory. Example
 
