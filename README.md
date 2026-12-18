@@ -25,6 +25,28 @@ The [public preview](https://vibecraft-world.github.io/VibeCraft/) opens the arc
 
 Public demonstrations are not connected to customer infrastructure. Animated flows and simulated agent sessions do not represent measured traffic or real agent execution.
 
+## Visual gallery
+
+Nine views of VibeCraft’s own source architecture. Select an image to open the corresponding interactive preview, or its caption to see the full-size screenshot.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v05/"><img src="assets/screenshots/05-world.jpg" alt="V05 · 3D world" width="300"></a><br><a href="assets/screenshots/05-world.jpg">V05 · 3D world</a></td>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v02/"><img src="assets/screenshots/02-world.jpg" alt="V02 · 3D world" width="300"></a><br><a href="assets/screenshots/02-world.jpg">V02 · 3D world</a></td>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v04/"><img src="assets/screenshots/04-inspector.jpg" alt="V04 · Entity inspector" width="300"></a><br><a href="assets/screenshots/04-inspector.jpg">V04 · Entity inspector</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v01/"><img src="assets/screenshots/01-svg-map.jpg" alt="V01 · SVG architecture" width="300"></a><br><a href="assets/screenshots/01-svg-map.jpg">V01 · SVG architecture</a></td>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v03/"><img src="assets/screenshots/03-hierarchy.jpg" alt="V03 · Hierarchy" width="300"></a><br><a href="assets/screenshots/03-hierarchy.jpg">V03 · Hierarchy</a></td>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v02/"><img src="assets/screenshots/02-top-day.jpg" alt="V02 · Top view" width="300"></a><br><a href="assets/screenshots/02-top-day.jpg">V02 · Top view</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v03/"><img src="assets/screenshots/03-registry.jpg" alt="V03 · Entity registry" width="300"></a><br><a href="assets/screenshots/03-registry.jpg">V03 · Entity registry</a></td>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v05/"><img src="assets/screenshots/05-top-day.jpg" alt="V05 · Top view" width="300"></a><br><a href="assets/screenshots/05-top-day.jpg">V05 · Top view</a></td>
+    <td align="center" width="33%"><a href="https://vibecraft-world.github.io/VibeCraft/v05/"><img src="assets/screenshots/05-editor.jpg" alt="V05 · World editor" width="300"></a><br><a href="assets/screenshots/05-editor.jpg">V05 · World editor</a></td>
+  </tr>
+</table>
+
 ## What is available today?
 
 - Interactive SVG and 3D architecture views.
