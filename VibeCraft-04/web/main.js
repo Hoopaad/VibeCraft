@@ -31,7 +31,11 @@ function progressOf(id){
  if(simulated&&Number.isFinite(model.levels[id]))return {value:Math.round(model.levels[id]/6*100),source:'Simulated acceptance gates'}
  return {value:null,source:'Not assessed'}
 }
-const progressColor=v=>v===null?"unknown":v>=90?"ready":v>=50?"advanced":"partial";
+const maturityKey='vc04.maturity:'+location.pathname+':'+world.name+':'+world.mode
+let maturityEntries={};try{maturityEntries=JSON.parse(localStorage.getItem(maturityKey)||'{}')}catch{}
+const maturityStages=[['M0','Identified / not tested','#ef4444'],['M1','External service verified','#f97316'],['M2','Own copy obtained; license recorded','#eab308'],['M3','Own service deployed and tested','#3b82f6'],['M4','AI agent operates the service','#22c55e'],['M5','Agent independently delivers the service','#A020FF']]
+function maturityOf(id){const v=maturityEntries[id];return Number.isInteger(v?.level)&&maturityStages[v.level]?v:null}
+const progressColor=v=>v===null?"unknown":v>=90?"ready":v>=70?"advanced":v>=50?"blue":v>=35?"yellow":v>=15?"orange":"red";
 function updateProgressBadges(){
  for(const [id,l] of Object.entries(labels)){
   const p=progressOf(id),b=l.el.querySelector('.unit-progress')
@@ -39,6 +43,9 @@ function updateProgressBadges(){
   b.textContent=p.value===null?'?':p.value+'%'
   b.dataset.status=progressColor(p.value)
   b.title=p.source
+  const m=l.el.querySelector('.maturity-chip'),stage=maturityOf(id),def=stage?maturityStages[stage.level]:null
+  if(m){m.textContent=def?def[0]:'M?';m.style.setProperty('--maturity',def?def[2]:'#8590a4');m.title=def?def[1]+' · manual classification':'Maturity not assessed'}
+
  }
 }
 function progressEditor(n){
@@ -50,6 +57,19 @@ function progressEditor(n){
  form.append(input,saveButton,button('Clear',()=>{delete progressEntries[n.id];localStorage.setItem(progressKey,JSON.stringify(progressEntries));updateProgressBadges();renderDetail()},'action secondary'))
  form.onsubmit=e=>{e.preventDefault();const value=input.valueAsNumber;if(!Number.isInteger(value)||value<0||value>100)return;progressEntries[n.id]=value;localStorage.setItem(progressKey,JSON.stringify(progressEntries));updateProgressBadges();renderDetail()}
  wrap.append(heading,row,meter,el('small','','Manual estimate is local to this browser; not measured or synchronized.'),form)
+ const stage=maturityOf(n.id),maturityHeading=el('h3','','Service maturity'),maturitySelect=el('select')
+ maturitySelect.setAttribute('aria-label','Service maturity stage')
+ const none=el('option','','Not assessed');none.value='';maturitySelect.append(none)
+ for(const [i,def] of maturityStages.entries()){const option=el('option','',def[0]+' · '+def[1]);option.value=String(i);maturitySelect.append(option)}
+ maturitySelect.value=stage?String(stage.level):''
+ const proof=el('input');proof.placeholder='Evidence / source (optional)';proof.setAttribute('aria-label','Maturity evidence');proof.value=stage?.evidence||''
+ const maturityForm=el('form','maturity-form'),legend=el('div','maturity-legend')
+ for(const [i,def] of maturityStages.entries()){const step=el('span','',def[0]);step.style.background=def[2];step.title=def[1];step.classList.toggle('current',stage?.level===i);legend.append(step)}
+ const saveStage=el('button','action','Save maturity');saveStage.type='submit'
+ maturityForm.append(maturitySelect,proof,saveStage)
+ maturityForm.onsubmit=e=>{e.preventDefault();if(maturitySelect.value==='')delete maturityEntries[n.id];else maturityEntries[n.id]={level:Number(maturitySelect.value),evidence:proof.value.trim()};localStorage.setItem(maturityKey,JSON.stringify(maturityEntries));updateProgressBadges();renderDetail()}
+ wrap.append(maturityHeading,legend,maturityForm,el('small','','User classification, local only. Product brand is independent of maturity. Purple requires an independently tested agent service.'))
+
  return wrap
 }
 
@@ -198,7 +218,7 @@ function buildNode(n){
    marker.ondblclick=()=>navigate(n.id)
    marker.append(el('strong','',n.count))
  }
- const desc=el('span');desc.append(el('b','',n.name),el('small','',n.sub));marker.append(desc);const progress=progressOf(n.id),chip=el('span','unit-progress',progress.value===null?'?':progress.value+'%');chip.dataset.status=progressColor(progress.value);chip.title=progress.source;marker.append(chip);$('labels').append(marker);labels[n.id]={el:marker,base:positions[n.id].clone().add(new THREE.Vector3(0,core?1.88:1.55,0))};
+ const desc=el('span');desc.append(el('b','',n.name),el('small','',n.sub));marker.append(desc);const progress=progressOf(n.id),chip=el('span','unit-progress',progress.value===null?'?':progress.value+'%');chip.dataset.status=progressColor(progress.value);chip.title=progress.source;marker.append(chip);const assessed=maturityOf(n.id),definition=assessed?maturityStages[assessed.level]:null,stageChip=el('span','maturity-chip',definition?definition[0]:'M?');stageChip.style.setProperty('--maturity',definition?definition[2]:'#8590a4');stageChip.title=definition?definition[1]+' · manual classification':'Maturity not assessed';marker.append(stageChip);$('labels').append(marker);labels[n.id]={el:marker,base:positions[n.id].clone().add(new THREE.Vector3(0,core?1.88:1.55,0))};
 }
 function buildEdge(e){
  const a=nodes.find(n=>n.id===e.a),b=nodes.find(n=>n.id===e.b),du=b.u-a.u,dv=b.v-a.v,dist=Math.hypot(du,dv),start={u:a.u+du/dist*1.58,v:a.v+dv/dist*1.58},end={u:b.u-du/dist*1.5,v:b.v-dv/dist*1.5};
@@ -515,7 +535,7 @@ $('settings').onclick=()=>{
  sessionStorage.setItem(location.pathname+(location.hash==='#demo'?'demo':'world'),JSON.stringify(world))
  dialog.close();toast('View saved in this tab')
  }),...(world.views||[]).map((v,i)=>button('Restore view '+(i+1),()=>restore(v))),
- el('p','','Desktop: drag to orbit · right drag / shift drag to pan · wheel to zoom. Touch: drag to pan · two fingers to orbit/zoom. Green = AI/LLM demonstration; purple = explicit MCP session; blue = external access. Flow animation is not measured traffic.'))
+ el('p','','Desktop: drag to orbit · right drag / shift drag to pan · wheel to zoom. Touch: drag to pan · two fingers to orbit/zoom. Green = AI/LLM demonstration; purple = explicit MCP session or M5 in the labeled maturity scale; blue = external access. Flow animation is not measured traffic.'))
 }
 function changeMode(hash){deselectAll();location.hash=hash;location.reload()}
 window.addEventListener('hashchange',()=>location.reload())

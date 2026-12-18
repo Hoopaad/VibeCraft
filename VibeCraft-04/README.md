@@ -13,3 +13,7 @@ Run locally with python3 launch.py --port 8766.
 
 - Unit progress: local user-entered estimate, simulated acceptance gate level, or Not assessed. No invented live percentage.
 Progress color: <50 amber, 50–89 green, 90–100 purple; unknown grey. Purple progress is not proof of MCP access.
+
+## Service maturity (independent of product identity)
+
+M0 red — identified/unverified; M1 orange — external service verified; M2 yellow — own copy obtained, license recorded; M3 blue — own deployed service tested; M4 green — AI agent operates service; M5 purple — agent independently delivers the service. Assessment is manual/local with optional evidence; no automatic maturity or MCP claim.

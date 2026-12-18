@@ -1,3 +1,7 @@
+## V0.4.1 — service maturity scale
+
+Separate red/orange/yellow/blue/green/purple M0–M5 classification and manual progress; unknown remains unassessed. Browser test verifies M5, clear, and 95% progress.
+
 # V0.4.0 — independent preview
 
 Semantic building colors, stronger product marks, approved VibeCraft icon, green AI avatars, explicit MCP purple, contextual explorer, circular camera controls, simulation movement, manual progress indicators, and preserved V03 deployment. Browser-checked day/night, demo, mobile, and authenticated staging.
