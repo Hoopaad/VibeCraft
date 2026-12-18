@@ -1,26 +1,102 @@
-# <img src="branding/assets/icon.svg" width="40" alt=""> VibeCraft
-Interactive, self-hosted visual architecture and infrastructure observability software by Hoopaad.
+<p align="center">
+  <img src="branding/assets/icon.svg" width="160" alt="VibeCraft">
+</p>
 
-[**Open VibeCraft**](https://hoopaad.github.io/VibeCraft/) · [All versions](https://hoopaad.github.io/VibeCraft/versions/) · [MIT license](LICENSE)
+<h1 align="center">VibeCraft</h1>
+<p align="center"><strong>Make software architecture visible.</strong></p>
+<p align="center">Open-source · Interactive · Self-hosted</p>
+<p align="center">
+  <a href="https://hoopaad.github.io/VibeCraft/"><strong>Explore VibeCraft</strong></a> ·
+  <a href="https://hoopaad.github.io/VibeCraft/versions/">All versions</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-The public site loads the **VibeCraft source architecture**, describing its own documented modules and relationships. It contains no customer inventory or live infrastructure. Synthetic demonstrations are separate. Animated connections and agent sessions are illustrations, not actual traffic or agent execution.
+## What is VibeCraft?
 
-| Version | Source | Public preview |
-| --- | --- | --- |
-| 01 | [SVG viewer](VibeCraft-01/) | [Source](https://hoopaad.github.io/VibeCraft/v01/) · [Demo](https://hoopaad.github.io/VibeCraft/v01-demo/) |
-| 02 | [3D renderer](VibeCraft-02/) | [Source](https://hoopaad.github.io/VibeCraft/v02/) · [Demo](https://hoopaad.github.io/VibeCraft/v02/#demo) |
-| 03 | [Hierarchy](VibeCraft-03/) | [Source / demo](https://hoopaad.github.io/VibeCraft/v03/) |
-| 04 | [Inspector & maturity](VibeCraft-04/) | [Source / demo](https://hoopaad.github.io/VibeCraft/v04/) |
-| 05 | [World editor](VibeCraft-05/) | [Latest V0.5.2](https://hoopaad.github.io/VibeCraft/v05/) |
+VibeCraft is an open-source platform for visualizing, understanding, designing and observing complex software ecosystems.
 
-Original code and release history remain in their refs. See [source lineage](docs/VERSION-LINEAGE.md). [Architecture JSON](examples/vibecraft-world.json) is reusable in the 3D engines. The V01 browser preview uses the original SVG UI with a static map; the full local backend and telemetry are available from its source.
+Its purpose is to make the relationships between software architecture, repositories, infrastructure, services, data flows and AI agents understandable to both humans and artificial intelligence. Instead of treating architecture diagrams, operational inventory and source code as isolated artifacts, VibeCraft explores how they can be navigated in one interactive environment.
 
-## Local use
-See each version's README. V02: npm ci and npm run dev. V03 and V04: serve their web directories locally or follow the version-specific deployment instructions. V05 supports an independent local editor, import/export, and a protected layout-write API. The public Pages version is entirely static; it does not execute remote commands or expose a host API.
+VibeCraft originated at [Hoopaad](https://github.com/Hoopaad) and is evolving as an independent open-source project in collaboration with Hoopaad and the newly established [VibeCraft-World](https://github.com/VibeCraft-World) organization.
 
-## Deployment boundary
-Customer and operator inventories, configurations, credentials, cookies, screenshots, paths and operational measurements belong in private deployments, outside this repository. Never commit those files. Use a trusted same-origin authenticated API for live data. [Deployment identity](branding/README.md) explains the separation.
+## Explore the public architecture
 
-Build the public site with npm ci and npm run build inside VibeCraft-02, then python3 scripts/build-pages.py public-site from the root.
+The [public preview](https://hoopaad.github.io/VibeCraft/) opens the architecture of **VibeCraft itself**: its documented components and relationships. Explore the 3D world, inspect its hierarchy, select entities and flows, or try a separate synthetic demo.
 
-Original MIT license and third-party notices are retained.
+Public demonstrations are not connected to customer infrastructure. Animated flows and simulated agent sessions do not represent measured traffic or real agent execution.
+
+## What is available today?
+
+- Interactive SVG and 3D architecture views.
+- Navigation, zoom, selection and inspection of entities and connections.
+- Hierarchical worlds and structured architecture data.
+- Independent local world editing, JSON import/export and a protected layout-write API in V05.
+- Read-only Docker and systemd inventory and resource observations in the original local backend.
+- Static public previews, independent from private deployments.
+
+The versions are experimental generations, not guarantees of production readiness. See their individual documentation for exact capabilities and limitations.
+
+## Five generations
+
+| Generation | Evolution | Source | Preview |
+| --- | --- | --- | --- |
+| 01 | Interactive SVG architecture viewer | [Source](VibeCraft-01/) | [Architecture](https://hoopaad.github.io/VibeCraft/v01/) · [Demo](https://hoopaad.github.io/VibeCraft/v01-demo/) |
+| 02 | Interactive 3D world renderer | [Source](VibeCraft-02/) | [Architecture](https://hoopaad.github.io/VibeCraft/v02/) · [Demo](https://hoopaad.github.io/VibeCraft/v02/#demo) |
+| 03 | Hierarchy and scoped navigation | [Source](VibeCraft-03/) | [Architecture](https://hoopaad.github.io/VibeCraft/v03/) · [Demo](https://hoopaad.github.io/VibeCraft/v03/#demo) |
+| 04 | Inspector and maturity model | [Source](VibeCraft-04/) | [Architecture](https://hoopaad.github.io/VibeCraft/v04/) · [Demo](https://hoopaad.github.io/VibeCraft/v04/#demo) |
+| 05 | World editor and structured layout | [Source](VibeCraft-05/) | [V0.5.2](https://hoopaad.github.io/VibeCraft/v05/) · [Demo](https://hoopaad.github.io/VibeCraft/v05/#demo) |
+
+Original code, release history, branches and tags remain available. See [source lineage](docs/VERSION-LINEAGE.md). The [public architecture JSON](examples/vibecraft-world.json) describes VibeCraft's own source structure and is reusable in the 3D engines.
+
+## Run locally
+
+Start with the README of the generation you want to use.
+
+- V01: the original SVG viewer and local telemetry backend; the browser preview is a static architectural snapshot.
+- V02: run `npm ci` and `npm run dev` in its directory.
+- V03 and V04: serve their `web` directories locally or follow the version-specific deployment instructions.
+- V05: follow the [world editor README](VibeCraft-05/README.md) for standalone editing and its layout API.
+
+To build the static public site, run `npm ci` and `npm run build` inside VibeCraft-02, then `python3 scripts/build-pages.py public-site` from the repository root. The public site does not execute remote commands or expose a host API.
+
+## Why open source?
+
+Architecture belongs to the people who build, operate and maintain it. Users should be able to inspect the code, control their own data, run VibeCraft independently and extend it without mandatory dependence on a single cloud provider.
+
+VibeCraft's core is released under the MIT license. We welcome an ecosystem of contributors, integrations, connectors, visualizations and reusable architecture worlds.
+
+## Sustainable development
+
+The intended business model is to keep the open-source core available while creating sustainable value through services around it.
+
+| Proposed offering | Model |
+| --- | --- |
+| VibeCraft Core | Free and open-source software |
+| VibeCraft Cloud | Optional managed hosting and subscription services |
+| VibeCraft Enterprise | Integration, deployment and support for organizations |
+| VibeCraft Services | Architecture design, customization and consulting |
+| VibeCraft Marketplace | A future ecosystem for extensions and connectors |
+
+These are proposed commercial directions, not a claim that paid products or a marketplace are already available.
+
+## Roadmap
+
+The project aims to extend architecture-aware editing, standardized data connectors, reproducible software provenance, live infrastructure observability and interfaces that AI agents can safely consume. Deeper agent integration, collaboration and extensibility are development goals, not features promised for the current release.
+
+## Privacy and deployment
+
+Source code and customer data must remain separate. Customer inventories, configurations, credentials, cookies, private screenshots, paths and operational measurements belong in protected deployments, outside this public repository. Use a trusted same-origin authenticated API for live data, and never commit sensitive information.
+
+See [deployment identity](branding/README.md) for branding and deployment separation.
+
+## Contribute
+
+Ideas, bug reports, documentation improvements and contributions are welcome. Use GitHub Issues and pull requests, describe the affected version, and include reproducible examples that do not contain private infrastructure information.
+
+## License
+
+VibeCraft is released under the [MIT license](LICENSE). Original license and third-party notices are retained.
+
+---
+
+An independent open-source project, created at Hoopaad and developed in collaboration with Hoopaad.
