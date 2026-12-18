@@ -93,6 +93,16 @@ See [deployment identity](branding/README.md) for branding and deployment separa
 
 Ideas, bug reports, documentation improvements and contributions are welcome. Use GitHub Issues and pull requests, describe the affected version, and include reproducible examples that do not contain private infrastructure information.
 
+## AI-Assisted Development & Acknowledgements
+
+VibeCraft is the result of a collaborative, AI-assisted development process.
+
+Special recognition and gratitude are extended to **Hoopaad [ΧΟΠΟΔ]**, **Hushangiz**, **Croesus [ΚΡΟΙΣΟΣ]**, and **Arjhang**, under the leadership and coordination of **Geppetto [ΓΠΤ, GPT]**.
+
+Although these AI agents are themselves still under development, their contributions have been instrumental in bringing VibeCraft to life.
+
+This acknowledgement reflects our commitment to transparency and recognition in an emerging era of human–AI collaboration.
+
 ## License
 
 VibeCraft is released under the [MIT license](LICENSE). Original license and third-party notices are retained.
