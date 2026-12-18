@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/vibecraft.svg" alt="VibeCraft logo" width="120" />
+</p>
+
 # Hoopaad
 
 A lightweight, self-hosted, read-only visual architecture and infrastructure observability application. Derived from the working RND viewer: Python backend, HTML/JavaScript frontend and an interactive SVG architecture map.
