@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {world,load,reset,openMode,sourceError,nodes as inventory,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
+import {world,mode,load,reset,openMode,sourceError,nodes as inventory,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
 import {installEditor} from './editor.js'
 import {omegaHere,omegaStatus,omegaMetrics} from './source.js'
 import {hierarchy} from './hierarchy.js'
@@ -544,7 +544,7 @@ $('settings').onclick=()=>{
  button('Save view',()=>{
  const views=world.views??=[]
  views.push({scope,id:'view-'+Date.now(),eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom})
- sessionStorage.setItem('vc051:'+location.pathname+':'+(location.hash.slice(1)||'demo'),JSON.stringify(world))
+ sessionStorage.setItem('vc051:'+location.pathname+':'+mode,JSON.stringify(world))
  dialog.close();toast('View saved in this tab')
  }),...(world.views||[]).map((v,i)=>button('Restore view '+(i+1),()=>restore(v))),
  el('p','','Desktop: drag to orbit · right drag / shift drag to pan · wheel to zoom. Touch: drag to pan · two fingers to orbit/zoom. Green = AI/LLM demonstration; purple = explicit MCP session or M5 in the labeled maturity scale; blue = external access. Flow animation is not measured traffic.'))

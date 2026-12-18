@@ -34,3 +34,12 @@ body.hosted{display:flex;flex-direction:column;height:100dvh}
  .hosted .tabs button{font-size:10px;padding:6px 3px}
  .hosted .brand b{font-size:14px}
 }
+@media(max-width:370px){
+ .hosted .brand b{white-space:normal;font-size:13px;line-height:1.05}
+ .hosted .brand{gap:4px}
+ .hosted .brand img{width:26px;height:26px}
+ .hosted .tabs button{padding-inline:2px;font-size:9px}
+ .hosted .header-right{gap:2px}
+ .hosted .topbar:has(.tabs button:nth-child(3):last-child){height:86px;flex-wrap:wrap}
+ .hosted .tabs:has(button:nth-child(3):last-child){order:5;width:100%;justify-content:center}
+}

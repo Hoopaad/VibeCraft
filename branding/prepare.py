@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import html
+import io
 import json
 from pathlib import Path
 import re
@@ -12,14 +13,43 @@ SIZES = {'apple-touch-icon.png': 180, **{f'icon-{s}.png': s for s in (16,32,192,
 SOURCE = 'https://github.com/Hoopaad/VibeCraft'
 
 
+def icon_set(folder):
+    # Optional conversion for installations that provide only a square master PNG.
+    if not (folder/'logo.png').exists():
+        return {f:(folder/'icons'/f).read_bytes() for f in ['icon.svg','favicon.ico',*SIZES]}
+    from PIL import Image
+    assets={}
+    with Image.open(folder/'logo.png') as source:
+        if source.width != source.height or not 512 <= source.width <= 4096:
+            raise ValueError('Use a square 512 to 4096 px master PNG')
+        image=source.convert('RGBA')
+        for filename,side in SIZES.items():
+            stream=io.BytesIO()
+            image.resize((side,side),Image.Resampling.LANCZOS).save(stream,'PNG')
+            assets[filename]=stream.getvalue()
+        stream=io.BytesIO()
+        image.save(stream,'ICO',sizes=[(16,16),(32,32),(48,48)])
+        assets['favicon.ico']=stream.getvalue()
+    return assets
+
+
 def prepare(web, profile, output):
     cfg = json.loads(profile.read_text())
     name = cfg['name'].strip()
     color = cfg['theme']
     if not name or len(name)>60 or not re.fullmatch('#[0-9a-fA-F]{6}', color):
         raise ValueError('Supply a name and an RGB hex theme')
-    icons = profile.parent / 'icons'
-    assets = {f:(icons/f).read_bytes() for f in ['icon.svg','favicon.ico',*SIZES]}
+    if set(cfg)-{'name','theme','rnd','statusPath','loginPath','start'}:
+        raise ValueError('Unexpected profile field. Never supply credentials.')
+    for key in ('statusPath','loginPath'):
+        if key in cfg and not re.fullmatch(r'/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*',cfg[key]):
+            raise ValueError('Use a same-origin absolute path without a URL or query')
+    if cfg.get('start','demo') not in ('demo','server','empty'):
+        raise ValueError('Invalid start mode')
+    if cfg.get('start')=='server' and not cfg.get('statusPath'):
+        raise ValueError('Server startup requires statusPath')
+    assets=icon_set(profile.parent)
+    logo='icon.svg' if 'icon.svg' in assets else 'icon-512.png'
     for filename, side in SIZES.items():
         data = assets[filename]
         if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack('>II', data[16:24]) != (side,side):
@@ -49,8 +79,13 @@ def prepare(web, profile, output):
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v={rev}">
 <link rel="manifest" crossorigin="use-credentials" href="./manifest.webmanifest?v={rev}">
 '''
+    if logo!='icon.svg':
+        head=''.join(line+'\n' for line in head.splitlines() if 'image/svg+xml' not in line)
+    for field in ('statusPath','loginPath','start'):
+        if field in cfg:
+            head+=f'<meta name="vc-{field}" content="{cfg[field]}">\n'
     index = index[:index.index('<title>')]+head+index[index.index('<link rel="stylesheet"'):]
-    header = f'<div class="brand"><img src="./icon.svg?v={rev}" alt=""><b>{label}</b></div>'
+    header = f'<div class="brand"><img src="./{logo}?v={rev}" alt=""><b>{label}</b></div>'
     index = index[:index.index('<div class="brand">')]+header+index[index.index('<span class="header-sep">'):]
     index = index.replace('<body>', '<body class="hosted">')
     credit = f'''<footer class="credit"><a href="{SOURCE}" target="_blank" rel="noopener noreferrer">
@@ -69,11 +104,12 @@ def prepare(web, profile, output):
     for item in web.iterdir():
         if item.name in ('vendor','assets'):
             shutil.copytree(item,output/item.name)
-        elif item.is_file() and item.suffix in ('.js','.css','.json','.svg','.png','.woff2','.ttf'):
+        elif item.name!='icon.svg' and item.is_file() and item.suffix in ('.js','.css','.json','.svg','.png','.woff2','.ttf'):
             shutil.copyfile(item,output/item.name)
-    shutil.copyfile(web/'icon.svg',output/'engine.svg')
+    shutil.copyfile(Path(__file__).resolve().parents[1]/'VibeCraft-05/web/icon.svg',output/'engine.svg')
     for filename,data in assets.items():
         (output/filename).write_bytes(data)
+    shutil.copyfile(Path(__file__).resolve().parents[1]/'LICENSE',output/'LICENSE.txt')
     (output/'index.html').write_text(index)
     (output/'main.js').write_text(main)
     (output/'manifest.webmanifest').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))

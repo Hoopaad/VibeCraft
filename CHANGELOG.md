@@ -1,5 +1,6 @@
 ## V0.5.2 — deployment branding
 
+- Operator profiles accept a single master PNG and optional same-origin inventory and sign-in paths.
 Prepare a branded static copy for each operator. Keep the engine credit and MIT notice independent of the active world. Support the existing V04 R&D sign-in gate.
 
 ## V0.4.1 — service maturity scale
