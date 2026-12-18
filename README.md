@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">VibeCraft</h1>
-<p align="center"><strong>Make software architecture visible.</strong></p>
+<p align="center"><strong>Software Architecture Gameplay</strong></p>
 <p align="center">Open-source · Interactive · Self-hosted</p>
 <p align="center">
   <a href="https://hoopaad.github.io/VibeCraft/"><strong>Explore VibeCraft</strong></a> ·
