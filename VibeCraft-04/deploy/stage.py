@@ -30,6 +30,9 @@ class Stage(BaseHTTPRequestHandler):
         file = files.get(urlsplit(self.path).path)
         if status == 401:
             data = b'<!doctype html><meta name="viewport" content="width=device-width"><title>VibeCraft</title><h2>VibeCraft</h2><p><a href="/rnd/" target="_blank" rel="noopener">Sign in to Omega R&amp;D</a>, then <a href="./">reopen preview</a>.</p>'
+            landing = files.get('/signed-out.html')
+            if landing:
+                data = landing.read_bytes()
             mime = 'text/html'
         elif status != 200:
             return self.send_error(503)

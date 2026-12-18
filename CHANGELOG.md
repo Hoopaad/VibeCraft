@@ -1,3 +1,7 @@
+## V0.5.2 — deployment branding
+
+Prepare a branded static copy for each operator. Keep the engine credit and MIT notice independent of the active world. Support the existing V04 R&D sign-in gate.
+
 ## V0.4.1 — service maturity scale
 
 Separate red/orange/yellow/blue/green/purple M0–M5 classification and manual progress; unknown remains unassessed. Browser test verifies M5, clear, and 95% progress.
