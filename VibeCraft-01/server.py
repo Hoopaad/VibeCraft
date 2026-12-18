@@ -32,7 +32,7 @@ if CONFIG.get('favicon_file'):
     assets['favicon.svg']=(DATA_DIR/CONFIG['favicon_file']).read_bytes()
 for kind,key in [('favicon.ico','favicon_ico_file'),('apple-touch-icon.png','apple_touch_file')]:
     if CONFIG.get(key): assets[kind]=(DATA_DIR/CONFIG[key]).read_bytes()
-assets['index.html']=assets['index.html'].replace(b'Hoopaad',html.escape(CONFIG.get('instance_name','Hoopaad')).encode())
+assets['index.html']=assets['index.html'].replace(b'Hoopaad',html.escape(CONFIG.get('instance_name','VibeCraft')).encode())
 assets['panel.js']=(ROOT/'panel.js').read_bytes()
 ICON_LINKS=('<link rel="icon" sizes="16x16 32x32" href="/rnd/favicon.ico">' if 'favicon.ico' in assets else '')+('<link rel="apple-touch-icon" href="/rnd/apple-touch-icon.png">' if 'apple-touch-icon.png' in assets else '')
 assets['index.html']=assets['index.html'].replace(b'</title>',b'</title>'+ICON_LINKS.encode(),1)
@@ -163,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
         e='<div class="error">'+html.escape(error)+'</div>' if error else ''
         csrf=self.form_cookie() or secrets.token_urlsafe(32)
         cookie=CSRF_COOKIE+'='+csrf+'; Secure; HttpOnly; SameSite=Strict; Path=/rnd/; Max-Age='+str(TTL)
-        self.send(status,LOGIN.replace('</title>','</title>'+ICON_LINKS,1).replace('Hoopaad',html.escape(CONFIG.get('instance_name','Hoopaad'))).replace('{error}',e).replace('{csrf}',csrf).encode(),'text/html; charset=utf-8',extra={'Set-Cookie':cookie})
+        self.send(status,LOGIN.replace('</title>','</title>'+ICON_LINKS,1).replace('Hoopaad',html.escape(CONFIG.get('instance_name','VibeCraft'))).replace('{error}',e).replace('{csrf}',csrf).encode(),'text/html; charset=utf-8',extra={'Set-Cookie':cookie})
     def do_GET(self):
         path=urlsplit(self.path).path
         fonts={'/rnd/fonts/Vazirmatn.woff2':('Vazirmatn.woff2','font/woff2'),'/rnd/fonts/Comfortaa.ttf':('Comfortaa.ttf','font/ttf'),'/rnd/fonts/Vazirmatn-OFL.txt':('Vazirmatn-OFL.txt','text/plain; charset=utf-8'),'/rnd/fonts/Comfortaa-OFL.txt':('Comfortaa-OFL.txt','text/plain; charset=utf-8')}

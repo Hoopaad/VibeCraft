@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {nodes,byId,edges,matrix,flowColors,gates,stages,stageColors,seedSessions} from './data.js';
+import {nodes,byId,edges,matrix,flowColors,gates,stages,stageColors,seedSessions,isDemo} from './data.js';
 
 const $=id=>document.getElementById(id), el=(tag,cls,text)=>{const v=document.createElement(tag);if(cls)v.className=cls;if(text!==undefined)v.textContent=text;return v};
 const button=(text,action,cls='action')=>{const v=el('button',cls,text);v.type='button';v.onclick=action;return v};
 const pic=n=>{const i=el('img');i.src=n.logo;i.alt=n.name;return i};
-const stateKey='vibecraft-world-v02';
+const stateKey='vibecraft-world-v02'+(isDemo?'-demo':'-source');
+if(isDemo){document.title='VibeCraft 02 · Synthetic demo';document.querySelector('.world-name b').textContent='Synthetic demo';document.querySelector('.map-caption span:last-child').textContent='Fictional data · no telemetry';}
 let model={sessions:structuredClone(seedSessions),levels:{},logs:[],theme:'night',nextId:6};
 try{const data=JSON.parse(localStorage.getItem(stateKey));if(data&&Array.isArray(data.sessions)&&data.levels&&Array.isArray(data.logs)){model={...model,...data};}}catch{}
 const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify(model))}catch{}};

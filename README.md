@@ -7,8 +7,8 @@ The public site loads the **VibeCraft source architecture**, describing its own 
 
 | Version | Source | Public preview |
 | --- | --- | --- |
-| 01 | [SVG viewer](VibeCraft-01/) | [Source snapshot](https://hoopaad.github.io/VibeCraft/v01/) |
-| 02 | [3D renderer](VibeCraft-02/) | [Source architecture](https://hoopaad.github.io/VibeCraft/v02/) |
+| 01 | [SVG viewer](VibeCraft-01/) | [Source](https://hoopaad.github.io/VibeCraft/v01/) · [Demo](https://hoopaad.github.io/VibeCraft/v01-demo/) |
+| 02 | [3D renderer](VibeCraft-02/) | [Source](https://hoopaad.github.io/VibeCraft/v02/) · [Demo](https://hoopaad.github.io/VibeCraft/v02/#demo) |
 | 03 | [Hierarchy](VibeCraft-03/) | [Source / demo](https://hoopaad.github.io/VibeCraft/v03/) |
 | 04 | [Inspector & maturity](VibeCraft-04/) | [Source / demo](https://hoopaad.github.io/VibeCraft/v04/) |
 | 05 | [World editor](VibeCraft-05/) | [Latest V0.5.2](https://hoopaad.github.io/VibeCraft/v05/) |
