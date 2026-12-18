@@ -1,0 +1,23 @@
+{
+ "version":"1.0",
+ "coordinates":{"u":"ground X", "v":"ground Z", "angle":"degrees", "dimensions":"width,height,depth"},
+ "color":"Hex brand color; body and derived roof/base shades. Status, agent protocol and maturity are independent.",
+ "templates":[
+ {"shape":"rack","kind":"Service","name":"Server / service","color":"#597ba7"},
+ {"shape":"chassis","kind":"Device","name":"Server chassis","color":"#667b9d"},
+ {"shape":"gpu","kind":"Resource","name":"GPU / accelerator","color":"#16a36a"},
+ {"shape":"storage","kind":"Resource","name":"Storage / database","color":"#d97706"},
+ {"shape":"runtime","kind":"Service","name":"Runtime / container","color":"#2682c9"},
+ {"shape":"gateway","kind":"Service","name":"Router / gateway","color":"#1587b9"},
+ {"shape":"analytics","kind":"Service","name":"Monitoring / analytics","color":"#5e77c4"},
+ {"shape":"vault","kind":"Service","name":"Identity / vault","color":"#c18b29"},
+ {"shape":"inference","kind":"Service","name":"LLM inference","color":"#16a36a"},
+ {"shape":"hermes","kind":"Service","name":"Agent station","color":"#168c63"},
+ {"shape":"core","kind":"Product","name":"Product hub","color":"#a020ff"},
+ {"shape":"rack","kind":"Repository","name":"Code repository","color":"#777e9b"}
+ ],
+ "flows":{"data":"data/RPC","ai":"AI inference","sync":"sync/index","external":"service access"},
+ "maturity":{"M0":"Identified","M1":"External verified","M2":"Own licensed copy","M3":"Deployed and tested","M4":"Agent operates","M5":"Agent independently delivers"},
+ "stationRoster":"stationAgents: array of {name,protocol}; explicitly configured, dispatch is simulation",
+ "attachments":"image: PNG/JPEG data URL; logo: local ./assets/name.svg or PNG; description/sub: text; inspector: key/value"
+}
